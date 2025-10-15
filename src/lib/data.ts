@@ -17,6 +17,18 @@ export const students: Student[] = [
   { id: 'S014', name: 'Nina King', class: '11C', attendance: 80, grade: 75 },
   { id: 'S015', name: 'Oscar Wright', class: '11C', attendance: 96, grade: 91 },
   { id: 'S016', name: 'Penny Scott', class: '12C', attendance: 87, grade: 80 },
+  { id: 'S017', name: 'Quinn Adams', class: '10A', attendance: 94, grade: 89 },
+  { id: 'S018', name: 'Rachel Baker', class: '10B', attendance: 81, grade: 77 },
+  { id: 'S019', name: 'Sam Carter', class: '11A', attendance: 90, grade: 84 },
+  { id: 'S020', name: 'Tina Davis', class: '11B', attendance: 86, grade: 79 },
+  { id: 'S021', name: 'Uma Evans', class: '12A', attendance: 98, grade: 93 },
+  { id: 'S022', name: 'Victor Frank', class: '12B', attendance: 84, grade: 78 },
+  { id: 'S023', name: 'Wendy Ghale', class: '10C', attendance: 93, grade: 88 },
+  { id: 'S024', name: 'Xander Hill', class: '11C', attendance: 89, grade: 81 },
+  { id: 'S025', name: 'Yara Irwin', class: '12C', attendance: 95, grade: 90 },
+  { id: 'S026', name: 'Zane Jones', class: '10A', attendance: 83, grade: 75 },
+  { id: 'S027', name: 'Ava Smith', class: '10B', attendance: 99, grade: 96 },
+  { id: 'S028', name: 'Billie Jean', class: '11A', attendance: 92, grade: 86 },
 ];
 
 export const teachers: Teacher[] = [
