@@ -14,6 +14,8 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { FilePen, Trash2 } from 'lucide-react';
 import { students } from '@/lib/data';
 
 function getAttendanceBadgeVariant(
@@ -42,7 +44,8 @@ export function StudentList() {
               <TableHead className="hidden text-center sm:table-cell">
                 Attendance
               </TableHead>
-              <TableHead className="text-right">Average Grade</TableHead>
+              <TableHead className="hidden text-right sm:table-cell">Average Grade</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -60,7 +63,19 @@ export function StudentList() {
                     {student.attendance}%
                   </Badge>
                 </TableCell>
-                <TableCell className="text-right">{student.grade}%</TableCell>
+                <TableCell className="hidden text-right sm:table-cell">{student.grade}%</TableCell>
+                <TableCell className="text-right">
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" size="icon">
+                      <FilePen className="h-4 w-4" />
+                      <span className="sr-only">Edit Student</span>
+                    </Button>
+                    <Button variant="outline" size="icon">
+                      <Trash2 className="h-4 w-4" />
+                      <span className="sr-only">Delete Student</span>
+                    </Button>
+                  </div>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

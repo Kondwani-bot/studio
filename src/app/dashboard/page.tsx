@@ -10,6 +10,7 @@ import { AttendanceSummary } from '@/components/dashboard/attendance-summary';
 import { StudentList } from '@/components/dashboard/student-list';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { TeacherList } from '@/components/dashboard/teacher-list';
 
 export default function DashboardPage() {
   return (
@@ -69,6 +70,7 @@ export default function DashboardPage() {
           </div>
           <AnalyticsCharts />
           <StudentList />
+          <TeacherList />
         </div>
         <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-1">
           <AttendanceSummary />
