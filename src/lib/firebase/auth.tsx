@@ -1,3 +1,4 @@
+
 // src/lib/firebase/auth.tsx
 'use client';
 
@@ -41,11 +42,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen w-full items-center justify-center">
-        <div className="w-full max-w-md space-y-4 p-4">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-40 w-full" />
-        </div>
+       <div className="flex min-h-screen w-full flex-col">
+        <header className="sticky top-0 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+          <Skeleton className="h-8 w-14" />
+          <div className="flex-1">
+             <Skeleton className="h-8 w-24" />
+          </div>
+          <Skeleton className="h-8 w-8 rounded-full" />
+          <Skeleton className="h-8 w-8 rounded-full" />
+        </header>
+        <main className="flex-1 p-4 sm:px-6 sm:py-0">
+          <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-4">
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
+            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+        </main>
       </div>
     );
   }
