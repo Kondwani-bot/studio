@@ -6,11 +6,11 @@ import {
   type AttendanceSummaryInput,
 } from '@/ai/flows/attendance-summaries';
 import { z } from 'zod';
-import { getAuth as getAdminAuth, DecodedIdToken } from 'firebase-admin/auth';
+import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
 import { initializeServerApp } from '@/firebase/server-config';
-import { collection, addDoc } from 'firebase/firestore';
-import { getSdks, initializeFirebase } from '@/firebase';
+import { getFirestore } from 'firebase/firestore';
+import { initializeFirebase } from '@/firebase';
 
 const attendanceFormSchema = z.object({
   studentName: z.string(),
@@ -55,16 +55,6 @@ type AuthFormState = {
   success: boolean;
 };
 
-async function getAuthService() {
-  const app = await initializeServerApp();
-  return getAdminAuth(app);
-}
-
-
-export async function signOutAction(): Promise<void> {
-  console.log("Server-side signOutAction called. Client will handle state change.");
-}
-
 const applicationSchema = z.object({
     firstName: z.string().min(2),
     lastName: z.string().min(2),
@@ -90,10 +80,15 @@ export async function submitApplicationAction(
     }
     
     try {
-        const { firestore } = getSdks(await initializeServerApp());
+        // NOTE: This now uses a server-side Admin SDK instance.
+        // This requires the SERVICE_ACCOUNT environment variable to be set.
+        const app = await initializeServerApp();
+        const adminFirestore = getAdminFirestore(app);
+        const adminAuth = getAdminAuth(app);
+
         const { password, ...applicationData } = validatedFields.data;
         
-        await firestore.collection('userApplications').add({
+        await adminFirestore.collection('userApplications').add({
             ...applicationData,
             status: 'pending',
             createdAt: new Date(),
@@ -101,11 +96,7 @@ export async function submitApplicationAction(
         
         // This is a security risk in a real app, but for now we store the password.
         // In a real app, you'd send a password reset / account setup link.
-        const app = await initializeServerApp();
-        const adminAuth = getAdminAuth(app);
-
-        // We'll store the password in a secure, admin-only collection temporarily.
-        await getAdminFirestore(app).collection('__private_pending_passwords').doc(validatedFields.data.email).set({ password });
+        await adminFirestore.collection('__private_pending_passwords').doc(validatedFields.data.email).set({ password });
 
         return { error: null, success: true };
     } catch (e: any) {
@@ -192,4 +183,8 @@ export async function signUpAction(
   input: z.infer<typeof authSchema>
 ): Promise<AuthFormState> {
     return { error: 'Sign-up must be handled on the client. This is a placeholder.', success: false };
+}
+
+export async function signOutAction(): Promise<void> {
+  console.log("Server-side signOutAction called. Client will handle state change.");
 }
