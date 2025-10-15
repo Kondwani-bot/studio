@@ -41,7 +41,7 @@ export default function AcademicsPage() {
     <div className="grid gap-6">
       <h1 className="text-2xl font-semibold md:text-3xl">Academics</h1>
       <Tabs defaultValue="subjects" className="w-full">
-        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="subjects">Subjects</TabsTrigger>
           <TabsTrigger value="results">Exams & Results</TabsTrigger>
           <TabsTrigger value="materials">Study Materials</TabsTrigger>
