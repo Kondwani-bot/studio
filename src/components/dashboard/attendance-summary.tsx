@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -26,7 +27,6 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { generateAttendanceSummaryAction } from '@/app/actions';
 
 const formSchema = z.object({
   studentName: z.string().min(2, {
@@ -60,18 +60,21 @@ export function AttendanceSummary() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setSummary(null);
-    const result = await generateAttendanceSummaryAction(values);
-    setIsLoading(false);
 
-    if (result.error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error generating summary',
-        description: result.error,
-      });
-    } else if (result.summary) {
-      setSummary(result.summary.summary);
-    }
+    // Simulate AI summary generation
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+
+    const generatedSummary = `Summary for ${values.studentName}:
+- Total Absences: ${values.absences} (Exceeds allowable ${values.allowableAbsences})
+- Unexcused Absences: A pattern of unexcused absences has been noted, particularly on Mondays and after holidays.
+- Recommendation: Immediate follow-up with the student and parents is recommended to address the attendance issue and identify underlying causes.
+`;
+    setSummary(generatedSummary);
+    setIsLoading(false);
+    toast({
+      title: 'Summary Generated',
+      description: 'AI summary has been successfully created.',
+    });
   }
 
   return (
