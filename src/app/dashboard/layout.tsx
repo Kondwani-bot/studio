@@ -45,18 +45,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
 
-  useEffect(() => {
-    if (!isLoading && !user) {
-      router.push('/');
-    }
-  }, [user, isLoading, router]);
-
   const handleLogout = async () => {
     await signOutAction();
     router.push('/');
   };
 
-  if (isLoading || !user) {
+  if (isLoading) {
     return (
       <div className="flex min-h-screen w-full flex-col">
         <header className="sticky top-0 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
@@ -79,6 +73,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </main>
       </div>
     );
+  }
+
+  if (!user) {
+    router.push('/');
+    return null;
   }
 
   return (
