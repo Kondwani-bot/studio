@@ -38,7 +38,7 @@ import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
 import { announcements } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { useUser } from '@/firebase';
-import { signOutAction } from '@/app/actions';
+import { signOutAction } from '@/app/auth-actions';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {

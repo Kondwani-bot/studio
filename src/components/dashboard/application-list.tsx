@@ -13,7 +13,7 @@ import { UserApplication } from '@/lib/types';
 import { collection } from 'firebase/firestore';
 import { AnimatedList } from '../ui/animated-list';
 import { Button } from '../ui/button';
-import { approveUserAction, declineUserAction } from '@/app/actions';
+import { approveUserAction, declineUserAction } from '@/app/auth-actions';
 import { useToast } from '@/hooks/use-toast';
 
 export function ApplicationList() {

@@ -40,7 +40,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { useAuth } from '@/firebase';
-import { signInAction, submitApplicationAction } from './actions';
+import { signInAction, submitApplicationAction } from './auth-actions';
 import {
   Select,
   SelectContent,
