@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+@import './animated-list.css';
+
 @layer base {
   :root {
     --background: 218 25% 96%;

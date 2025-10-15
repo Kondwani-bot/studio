@@ -42,6 +42,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { students as initialStudents, type Student } from '@/lib/data';
+import { AnimatedList } from '../ui/animated-list';
 
 function getAttendanceBadgeVariant(
   attendance: number
@@ -79,6 +80,142 @@ export function StudentList() {
     setStudents(students.filter((s) => s.id !== studentId));
   };
 
+  const renderItem = (student: Student) => (
+    <div className="flex justify-between items-center w-full">
+      <div className="flex-1">
+        <div className="font-medium">{student.name}</div>
+        <div className="text-sm text-muted-foreground">
+          {student.class} - ID: {student.id}
+        </div>
+      </div>
+      <div className="flex-1 text-center">
+        <Badge variant={getAttendanceBadgeVariant(student.attendance)}>
+          {student.attendance}% Attendance
+        </Badge>
+      </div>
+      <div className="flex-1 text-center">{student.grade}% Grade</div>
+      <div className="text-right">
+        <div className="flex justify-end gap-2">
+          <Dialog
+            onOpenChange={(open) => {
+              if (!open) {
+                setEditingStudent(null);
+              }
+            }}
+          >
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setEditingStudent(student)}
+              >
+                <FilePen className="h-4 w-4" />
+                <span className="sr-only">Edit Student</span>
+              </Button>
+            </DialogTrigger>
+            {editingStudent?.id === student.id && (
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Edit Student</DialogTitle>
+                </DialogHeader>
+                <form
+                  onSubmit={(e) => {
+                    handleUpdateStudent(e);
+                    // Manually find and close the dialog
+                    const closeButton = (e.target as HTMLElement)
+                      .closest('[role="dialog"]')
+                      ?.querySelector('[aria-label="Close"]');
+                    if (closeButton instanceof HTMLElement) {
+                      closeButton.click();
+                    }
+                  }}
+                >
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="name" className="text-right">
+                        Name
+                      </Label>
+                      <Input
+                        id="name"
+                        name="name"
+                        defaultValue={editingStudent.name}
+                        className="col-span-3"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="class" className="text-right">
+                        Class
+                      </Label>
+                      <Input
+                        id="class"
+                        name="class"
+                        defaultValue={editingStudent.class}
+                        className="col-span-3"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="attendance" className="text-right">
+                        Attendance
+                      </Label>
+                      <Input
+                        id="attendance"
+                        name="attendance"
+                        type="number"
+                        defaultValue={editingStudent.attendance}
+                        className="col-span-3"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="grade" className="text-right">
+                        Grade
+                      </Label>
+                      <Input
+                        id="grade"
+                        name="grade"
+                        type="number"
+                        defaultValue={editingStudent.grade}
+                        className="col-span-3"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button type="submit">Save changes</Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            )}
+          </Dialog>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" size="icon">
+                <Trash2 className="h-4 w-4" />
+                <span className="sr-only">Delete Student</span>
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. This will permanently delete
+                  the student's record.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => handleDeleteStudent(student.id)}
+                  className="bg-destructive hover:bg-destructive/90"
+                >
+                  Continue
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <Card>
       <CardHeader>
@@ -88,153 +225,7 @@ export function StudentList() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Class</TableHead>
-              <TableHead className="hidden text-center sm:table-cell">
-                Attendance
-              </TableHead>
-              <TableHead className="hidden text-right sm:table-cell">
-                Average Grade
-              </TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {students.map((student) => (
-              <TableRow key={student.id}>
-                <TableCell>
-                  <div className="font-medium">{student.name}</div>
-                  <div className="hidden text-sm text-muted-foreground md:inline">
-                    {student.id}
-                  </div>
-                </TableCell>
-                <TableCell>{student.class}</TableCell>
-                <TableCell className="hidden text-center sm:table-cell">
-                  <Badge
-                    variant={getAttendanceBadgeVariant(student.attendance)}
-                  >
-                    {student.attendance}%
-                  </Badge>
-                </TableCell>
-                <TableCell className="hidden text-right sm:table-cell">
-                  {student.grade}%
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-2">
-                    <Dialog onOpenChange={(open) => !open && setEditingStudent(null)}>
-                       <DialogTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          onClick={() => setEditingStudent(student)}
-                        >
-                          <FilePen className="h-4 w-4" />
-                          <span className="sr-only">Edit Student</span>
-                        </Button>
-                      </DialogTrigger>
-                       {editingStudent?.id === student.id && (
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Edit Student</DialogTitle>
-                          </DialogHeader>
-                          <form onSubmit={handleUpdateStudent}>
-                            <div className="grid gap-4 py-4">
-                              <div className="grid grid-cols-4 items-center gap-4">
-                                <Label htmlFor="name" className="text-right">
-                                  Name
-                                </Label>
-                                <Input
-                                  id="name"
-                                  name="name"
-                                  defaultValue={editingStudent.name}
-                                  className="col-span-3"
-                                />
-                              </div>
-                              <div className="grid grid-cols-4 items-center gap-4">
-                                <Label htmlFor="class" className="text-right">
-                                  Class
-                                </Label>
-                                <Input
-                                  id="class"
-                                  name="class"
-                                  defaultValue={editingStudent.class}
-                                  className="col-span-3"
-                                />
-                              </div>
-                              <div className="grid grid-cols-4 items-center gap-4">
-                                <Label
-                                  htmlFor="attendance"
-                                  className="text-right"
-                                >
-                                  Attendance
-                                </Label>
-                                <Input
-                                  id="attendance"
-                                  name="attendance"
-                                  type="number"
-                                  defaultValue={editingStudent.attendance}
-                                  className="col-span-3"
-                                />
-                              </div>
-                              <div className="grid grid-cols-4 items-center gap-4">
-                                <Label htmlFor="grade" className="text-right">
-                                  Grade
-                                </Label>
-                                <Input
-                                  id="grade"
-                                  name="grade"
-                                  type="number"
-                                  defaultValue={editingStudent.grade}
-                                  className="col-span-3"
-                                />
-                              </div>
-                            </div>
-                            <DialogFooter>
-                              <DialogClose asChild>
-                                <Button type="submit">Save changes</Button>
-                              </DialogClose>
-                            </DialogFooter>
-                          </form>
-                        </DialogContent>
-                      )}
-                    </Dialog>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button variant="outline" size="icon">
-                          <Trash2 className="h-4 w-4" />
-                          <span className="sr-only">Delete Student</span>
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>
-                            Are you absolutely sure?
-                          </AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This action cannot be undone. This will permanently
-                            delete the student's record.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => handleDeleteStudent(student.id)}
-                            className="bg-destructive hover:bg-destructive/90"
-                          >
-                            Continue
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <AnimatedList items={students} renderItem={renderItem} />
       </CardContent>
     </Card>
   );
