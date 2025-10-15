@@ -1,6 +1,7 @@
+
 // src/lib/firebase/config.ts
 import { initializeApp, getApps } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -26,6 +27,7 @@ function initializeServices() {
       auth: null,
       firestore: null,
       app: null,
+      googleProvider: null,
     };
   }
 
@@ -37,8 +39,9 @@ function initializeServices() {
 
   const auth = getAuth(app);
   const firestore = getFirestore(app);
+  const googleProvider = new GoogleAuthProvider();
 
-  return { auth, firestore, app };
+  return { auth, firestore, app, googleProvider };
 }
 
-export const { auth, firestore, app } = initializeServices();
+export const { auth, firestore, app, googleProvider } = initializeServices();

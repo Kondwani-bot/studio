@@ -1,3 +1,4 @@
+
 'use server';
 
 import {
@@ -9,8 +10,9 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signInWithPopup,
 } from 'firebase/auth';
-import { auth } from '@/lib/firebase/config';
+import { auth, googleProvider } from '@/lib/firebase/config';
 
 const attendanceFormSchema = z.object({
   studentName: z.string(),
@@ -112,5 +114,18 @@ export async function signInAction(
 export async function signOutAction(): Promise<void> {
   if (auth) {
     await auth.signOut();
+  }
+}
+
+export async function signInWithGoogleAction(): Promise<AuthFormState> {
+  if (!auth || !googleProvider) {
+    return { error: 'Auth service is not available.', success: false };
+  }
+
+  try {
+    await signInWithPopup(auth, googleProvider);
+    return { error: null, success: true };
+  } catch (e: any) {
+    return { error: e.message, success: false };
   }
 }
