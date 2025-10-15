@@ -182,7 +182,13 @@ function AuthCard({
           title: 'Simulating Login',
           description: "You've been successfully logged in.",
         });
-        router.push('/dashboard');
+        if (role === 'student') {
+          router.push('/dashboard/student');
+        } else if (role === 'teacher') {
+          router.push('/dashboard/teacher');
+        } else {
+          router.push('/dashboard');
+        }
       } else {
          toast({
             title: 'Application Submitted',

@@ -14,6 +14,8 @@ import {
   BookUser,
   Settings,
   ShieldCheck,
+  GraduationCap,
+  Briefcase,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -76,6 +78,30 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 </Link>
               </TooltipTrigger>
               <TooltipContent side="right">Dashboard</TooltipContent>
+            </Tooltip>
+             <Tooltip>
+              <TooltipTrigger asChild>
+                <Link
+                  href="/dashboard/student"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
+                >
+                  <GraduationCap className="h-5 w-5" />
+                  <span className="sr-only">Student</span>
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent side="right">Student</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Link
+                  href="/dashboard/teacher"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
+                >
+                  <Briefcase className="h-5 w-5" />
+                  <span className="sr-only">Teacher</span>
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent side="right">Teacher</TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -176,6 +202,20 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 >
                   <Home className="h-5 w-5" />
                   Dashboard
+                </Link>
+                <Link
+                  href="/dashboard/student"
+                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+                >
+                  <GraduationCap className="h-5 w-5" />
+                  Student
+                </Link>
+                <Link
+                  href="/dashboard/teacher"
+                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+                >
+                  <Briefcase className="h-5 w-5" />
+                  Teacher
                 </Link>
                 <Link
                   href="/dashboard/students"
