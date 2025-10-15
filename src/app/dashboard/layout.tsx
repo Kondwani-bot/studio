@@ -36,12 +36,13 @@ import {
 import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
 import { announcements } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
-import { useAuth } from '@/lib/firebase/auth';
+import { useUser } from '@/firebase';
 import { signOutAction } from '@/app/actions';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user, isLoading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -50,14 +51,41 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    if (!isLoading && !user) {
+    if (!isUserLoading && !user) {
       router.push('/');
     }
-  }, [user, isLoading, router]);
+  }, [user, isUserLoading, router]);
 
-  // If loading, or if there's no user, the AuthProvider will show a loading screen.
-  // We only render the dashboard if the user is authenticated.
+  if (isUserLoading) {
+    return (
+      <div className="flex min-h-screen w-full flex-col">
+        <header className="sticky top-0 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+          <Skeleton className="h-8 w-14" />
+          <div className="flex-1">
+            <Skeleton className="h-8 w-24" />
+          </div>
+          <Skeleton className="h-8 w-8 rounded-full" />
+          <Skeleton className="h-8 w-8 rounded-full" />
+        </header>
+        <main className="flex-1 p-4 sm:px-6 sm:py-0">
+          <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-4">
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
+            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   if (!user) {
+    // This should ideally not be reached if the useEffect redirect works,
+    // but it's a good fallback.
     return null;
   }
 

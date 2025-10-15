@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -18,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { FilePen, Trash2 } from 'lucide-react';
+import { FilePen, Plus, Trash2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -26,7 +27,6 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-  DialogClose,
 } from '@/components/ui/dialog';
 import {
   AlertDialog,
@@ -41,8 +41,11 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { students as initialStudents, type Student } from '@/lib/data';
 import { AnimatedList } from '../ui/animated-list';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { Student } from '@/lib/types';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, doc } from 'firebase/firestore';
 
 function getAttendanceBadgeVariant(
   attendance: number
@@ -53,31 +56,55 @@ function getAttendanceBadgeVariant(
 }
 
 export function StudentList() {
-  const [students, setStudents] = useState<Student[]>(initialStudents);
+  const firestore = useFirestore();
+  const studentsCollection = useMemoFirebase(
+    () => collection(firestore, 'students'),
+    [firestore]
+  );
+  const { data: students, isLoading } = useCollection<Student>(studentsCollection);
+
+  const [isNewStudentDialogOpen, setIsNewStudentDialogOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
 
-  const handleUpdateStudent = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleAddStudent = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!editingStudent) return;
-
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const updatedStudent = {
-      ...editingStudent,
+    const newStudent = {
       name: formData.get('name') as string,
       class: formData.get('class') as string,
       attendance: Number(formData.get('attendance')),
       grade: Number(formData.get('grade')),
     };
 
-    setStudents(
-      students.map((s) => (s.id === updatedStudent.id ? updatedStudent : s))
-    );
+    if (studentsCollection) {
+      addDocumentNonBlocking(studentsCollection, newStudent);
+    }
+    setIsNewStudentDialogOpen(false);
+  };
+
+  const handleUpdateStudent = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editingStudent || !firestore) return;
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const updatedData = {
+      name: formData.get('name') as string,
+      class: formData.get('class') as string,
+      attendance: Number(formData.get('attendance')),
+      grade: Number(formData.get('grade')),
+    };
+
+    const studentDocRef = doc(firestore, 'students', editingStudent.id);
+    updateDocumentNonBlocking(studentDocRef, updatedData);
     setEditingStudent(null);
   };
 
   const handleDeleteStudent = (studentId: string) => {
-    setStudents(students.filter((s) => s.id !== studentId));
+    if (!firestore) return;
+    const studentDocRef = doc(firestore, 'students', studentId);
+    deleteDocumentNonBlocking(studentDocRef);
   };
 
   const renderItem = (student: Student) => (
@@ -85,7 +112,7 @@ export function StudentList() {
       <div className="flex-1">
         <div className="font-medium">{student.name}</div>
         <div className="text-sm text-muted-foreground">
-          {student.class} - ID: {student.id}
+          {student.class}
         </div>
       </div>
       <div className="flex-1 text-center">
@@ -121,7 +148,6 @@ export function StudentList() {
                 <form
                   onSubmit={(e) => {
                     handleUpdateStudent(e);
-                    // Manually find and close the dialog
                     const closeButton = (e.target as HTMLElement)
                       .closest('[role="dialog"]')
                       ?.querySelector('[aria-label="Close"]');
@@ -218,14 +244,73 @@ export function StudentList() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Students</CardTitle>
-        <CardDescription>
-          A list of students in the current class.
-        </CardDescription>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle>Students</CardTitle>
+          <CardDescription>
+            A list of students in the current class.
+          </CardDescription>
+        </div>
+        <Dialog open={isNewStudentDialogOpen} onOpenChange={setIsNewStudentDialogOpen}>
+          <DialogTrigger asChild>
+            <Button size="sm" className="gap-1">
+              <Plus className="h-4 w-4" />
+              Add Student
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add New Student</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleAddStudent}>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="new-name" className="text-right">
+                    Name
+                  </Label>
+                  <Input id="new-name" name="name" className="col-span-3" required />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="new-class" className="text-right">
+                    Class
+                  </Label>
+                  <Input id="new-class" name="class" className="col-span-3" required />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="new-attendance" className="text-right">
+                    Attendance
+                  </Label>
+                  <Input
+                    id="new-attendance"
+                    name="attendance"
+                    type="number"
+                    className="col-span-3"
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="new-grade" className="text-right">
+                    Grade
+                  </Label>
+                  <Input
+                    id="new-grade"
+                    name="grade"
+                    type="number"
+                    className="col-span-3"
+                    required
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="submit">Add Student</Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
       </CardHeader>
       <CardContent>
-        <AnimatedList items={students} renderItem={renderItem} />
+        {isLoading && <p>Loading students...</p>}
+        {students && <AnimatedList items={students} renderItem={renderItem} />}
       </CardContent>
     </Card>
   );

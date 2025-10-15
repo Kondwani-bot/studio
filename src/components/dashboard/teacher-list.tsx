@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -9,7 +10,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FilePen, Trash2 } from 'lucide-react';
+import { FilePen, Plus, Trash2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -31,33 +32,57 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { teachers as initialTeachers, type Teacher } from '@/lib/data';
+import { Teacher } from '@/lib/types';
 import { AnimatedList } from '../ui/animated-list';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export function TeacherList() {
-  const [teachers, setTeachers] = useState<Teacher[]>(initialTeachers);
+  const firestore = useFirestore();
+  const teachersCollection = useMemoFirebase(
+    () => collection(firestore, 'teachers'),
+    [firestore]
+  );
+  const { data: teachers, isLoading } = useCollection<Teacher>(teachersCollection);
+  
+  const [isNewTeacherDialogOpen, setIsNewTeacherDialogOpen] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null);
+
+  const handleAddTeacher = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const newTeacher = {
+      name: formData.get('name') as string,
+      subject: formData.get('subject') as string,
+    };
+    if (teachersCollection) {
+      addDocumentNonBlocking(teachersCollection, newTeacher);
+    }
+    setIsNewTeacherDialogOpen(false);
+  };
 
   const handleUpdateTeacher = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!editingTeacher) return;
+    if (!editingTeacher || !firestore) return;
 
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const updatedTeacher = {
-      ...editingTeacher,
+    const updatedData = {
       name: formData.get('name') as string,
       subject: formData.get('subject') as string,
     };
 
-    setTeachers(
-      teachers.map((t) => (t.id === updatedTeacher.id ? updatedTeacher : t))
-    );
+    const teacherDocRef = doc(firestore, 'teachers', editingTeacher.id);
+    updateDocumentNonBlocking(teacherDocRef, updatedData);
     setEditingTeacher(null);
   };
 
   const handleDeleteTeacher = (teacherId: string) => {
-    setTeachers(teachers.filter((t) => t.id !== teacherId));
+    if (!firestore) return;
+    const teacherDocRef = doc(firestore, 'teachers', teacherId);
+    deleteDocumentNonBlocking(teacherDocRef);
   };
 
   const renderItem = (teacher: Teacher) => (
@@ -96,7 +121,6 @@ export function TeacherList() {
                 <form
                   onSubmit={(e) => {
                     handleUpdateTeacher(e);
-                    // Manually find and close the dialog
                     const closeButton = (e.target as HTMLElement)
                       .closest('[role="dialog"]')
                       ?.querySelector('[aria-label="Close"]');
@@ -169,12 +193,47 @@ export function TeacherList() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Teachers</CardTitle>
-        <CardDescription>A list of registered teachers.</CardDescription>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle>Teachers</CardTitle>
+          <CardDescription>A list of registered teachers.</CardDescription>
+        </div>
+        <Dialog open={isNewTeacherDialogOpen} onOpenChange={setIsNewTeacherDialogOpen}>
+          <DialogTrigger asChild>
+            <Button size="sm" className="gap-1">
+              <Plus className="h-4 w-4" />
+              Add Teacher
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add New Teacher</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleAddTeacher}>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="new-name" className="text-right">
+                    Name
+                  </Label>
+                  <Input id="new-name" name="name" className="col-span-3" required />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="new-subject" className="text-right">
+                    Subject
+                  </Label>
+                  <Input id="new-subject" name="subject" className="col-span-3" required />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="submit">Add Teacher</Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
       </CardHeader>
       <CardContent>
-        <AnimatedList items={teachers} renderItem={renderItem} />
+        {isLoading && <p>Loading teachers...</p>}
+        {teachers && <AnimatedList items={teachers} renderItem={renderItem} />}
       </CardContent>
     </Card>
   );

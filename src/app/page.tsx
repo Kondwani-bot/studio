@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { signInWithPopup } from 'firebase/auth';
+import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 import {
   Card,
@@ -24,9 +24,7 @@ import {
 } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import Hyperspeed from '@/components/ui/hyperspeed';
-import { auth, googleProvider } from '@/lib/firebase/config';
 import { signInAction, signUpAction } from './actions';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -37,14 +35,17 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import { useAuth } from '@/firebase';
 
 function GoogleSignInButton() {
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
+  const googleProvider = new GoogleAuthProvider();
 
   const handleGoogleSignIn = async () => {
-    if (!auth || !googleProvider) {
-      console.error('Firebase auth or googleProvider is not initialized.');
+    if (!auth) {
+      console.error('Firebase auth is not initialized.');
       toast({
         variant: 'destructive',
         title: 'Error',

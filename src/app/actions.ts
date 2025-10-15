@@ -10,9 +10,9 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  signInWithPopup,
+  signOut,
 } from 'firebase/auth';
-import { auth, googleProvider } from '@/lib/firebase/config';
+import { initializeFirebase } from '@/firebase';
 
 const attendanceFormSchema = z.object({
   studentName: z.string(),
@@ -57,6 +57,12 @@ type AuthFormState = {
   success: boolean;
 };
 
+function getAuthService() {
+  // This function is necessary because we can't initialize Firebase
+  // on the server-side in the module scope.
+  return getAuth(initializeFirebase().firebaseApp);
+}
+
 export async function signUpAction(
   input: z.infer<typeof authSchema>
 ): Promise<AuthFormState> {
@@ -68,9 +74,7 @@ export async function signUpAction(
     };
   }
 
-  if (!auth) {
-    return { error: 'Auth service is not available.', success: false };
-  }
+  const auth = getAuthService();
 
   try {
     await createUserWithEmailAndPassword(
@@ -95,9 +99,7 @@ export async function signInAction(
     };
   }
 
-  if (!auth) {
-    return { error: 'Auth service is not available.', success: false };
-  }
+  const auth = getAuthService();
 
   try {
     await signInWithEmailAndPassword(
@@ -112,7 +114,6 @@ export async function signInAction(
 }
 
 export async function signOutAction(): Promise<void> {
-  if (auth) {
-    await auth.signOut();
-  }
+  const auth = getAuthService();
+  await signOut(auth);
 }
