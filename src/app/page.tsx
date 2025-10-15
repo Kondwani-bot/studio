@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 
 import {
   Card,
@@ -42,13 +42,13 @@ export default function HomePage() {
             <TabsTrigger value="admin">Admin</TabsTrigger>
           </TabsList>
           <AnimatePresence mode="wait">
-            <TabsContent value="student">
+            <TabsContent value="student" key="student">
               <StudentAuthForm />
             </TabsContent>
-            <TabsContent value="teacher">
+            <TabsContent value="teacher" key="teacher">
               <TeacherAuthForm />
             </TabsContent>
-            <TabsContent value="admin">
+            <TabsContent value="admin" key="admin">
               <AdminLoginForm />
             </TabsContent>
           </AnimatePresence>
@@ -66,7 +66,7 @@ function StudentAuthForm() {
         <TabsTrigger value="signup">Sign Up</TabsTrigger>
       </TabsList>
       <AnimatePresence mode="wait">
-        <TabsContent value="login">
+        <TabsContent value="login" key="student-login">
           <Card>
             <CardHeader>
               <CardTitle>Student Login</CardTitle>
@@ -93,7 +93,7 @@ function StudentAuthForm() {
             </CardFooter>
           </Card>
         </TabsContent>
-        <TabsContent value="signup">
+        <TabsContent value="signup" key="student-signup">
           <Card>
             <CardHeader>
               <CardTitle>Student Sign Up</CardTitle>
@@ -141,7 +141,7 @@ function TeacherAuthForm() {
         <TabsTrigger value="signup">Sign Up</TabsTrigger>
       </TabsList>
       <AnimatePresence mode="wait">
-        <TabsContent value="login">
+        <TabsContent value="login" key="teacher-login">
           <Card>
             <CardHeader>
               <CardTitle>Teacher Login</CardTitle>
@@ -168,7 +168,7 @@ function TeacherAuthForm() {
             </CardFooter>
           </Card>
         </TabsContent>
-        <TabsContent value="signup">
+        <TabsContent value="signup" key="teacher-signup">
           <Card>
             <CardHeader>
               <CardTitle>Teacher Sign Up</CardTitle>
