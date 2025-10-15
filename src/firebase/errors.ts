@@ -22,7 +22,7 @@ interface FirebaseAuthToken {
 
 interface FirebaseAuthObject {
   uid: string;
-  token: FirebaseAuthToken;
+  token: Partial<FirebaseAuthToken>;
 }
 
 interface SecurityRuleRequest {
@@ -44,10 +44,7 @@ function buildAuthObject(currentUser: User | null): FirebaseAuthObject | null {
     return null;
   }
 
-  const token: FirebaseAuthToken = {
-    name: currentUser.displayName,
-    email: currentUser.email,
-    email_verified: currentUser.emailVerified,
+  const token: Partial<FirebaseAuthToken> = {
     phone_number: currentUser.phoneNumber,
     sub: currentUser.uid,
     firebase: {
