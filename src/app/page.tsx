@@ -24,7 +24,7 @@ import Hyperspeed from '@/components/ui/hyperspeed';
 
 export default function HomePage() {
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4 overflow-hidden">
+    <main className="relative flex min-h-screen flex-col items-center justify-center p-4 overflow-hidden">
       <div className="absolute inset-0 z-0 opacity-50" style={{ maskImage: 'radial-gradient(ellipse at center, white 20%, transparent 70%)' }}>
         <Hyperspeed
           effectOptions={{
