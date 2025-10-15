@@ -140,6 +140,15 @@ const ShapeBlur = ({
   borderSize = 0.05,
   circleSize = 0.3,
   circleEdge = 0.5,
+}: {
+  className?: string;
+  variation?: number;
+  pixelRatioProp?: number;
+  shapeSize?: number;
+  roundness?: number;
+  borderSize?: number;
+  circleSize?: number;
+  circleEdge?: number;
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
 
@@ -165,10 +174,14 @@ const ShapeBlur = ({
     const renderer = new THREE.WebGLRenderer({ alpha: true });
     renderer.setClearColor(0x000000, 0);
     mount.appendChild(renderer.domElement);
-    
+
     const computedStyle = getComputedStyle(document.documentElement);
-    const color1 = new THREE.Color(computedStyle.getPropertyValue('--primary').trim() || '#293B5F');
-    const color2 = new THREE.Color(computedStyle.getPropertyValue('--accent').trim() || '#5F7A61');
+    const color1 = new THREE.Color(
+      computedStyle.getPropertyValue('--primary').trim() || '#293B5F'
+    );
+    const color2 = new THREE.Color(
+      computedStyle.getPropertyValue('--accent').trim() || '#5F7A61'
+    );
 
     const geo = new THREE.PlaneGeometry(1, 1);
     const material = new THREE.ShaderMaterial({
@@ -233,7 +246,7 @@ const ShapeBlur = ({
       const dt = time - lastTime;
       lastTime = time;
 
-      ['x', 'y'].forEach(k => {
+      ['x', 'y'].forEach((k) => {
         // @ts-ignore
         vMouseDamp[k] = THREE.MathUtils.damp(vMouseDamp[k], vMouse[k], 8, dt);
       });
@@ -249,14 +262,30 @@ const ShapeBlur = ({
       if (ro) ro.disconnect();
       document.removeEventListener('mousemove', onPointerMove);
       document.removeEventListener('pointermove', onPointerMove);
-      if (mount) {
+      if (mount && renderer.domElement.parentNode === mount) {
         mount.removeChild(renderer.domElement);
       }
       renderer.dispose();
+      geo.dispose();
+      material.dispose();
     };
-  }, [variation, pixelRatioProp, shapeSize, roundness, borderSize, circleSize, circleEdge]);
+  }, [
+    variation,
+    pixelRatioProp,
+    shapeSize,
+    roundness,
+    borderSize,
+    circleSize,
+    circleEdge,
+  ]);
 
-  return <div className={className} ref={mountRef} style={{ width: '100%', height: '100%' }} />;
+  return (
+    <div
+      className={className}
+      ref={mountRef}
+      style={{ width: '100%', height: '100%' }}
+    />
+  );
 };
 
 export default ShapeBlur;

@@ -1,4 +1,5 @@
 @import './animated-list.css';
+@import '../components/ui/hyperspeed.css';
 
 @tailwind base;
 @tailwind components;

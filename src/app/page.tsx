@@ -20,20 +20,27 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import ShapeBlur from '@/components/ui/shape-blur';
+import Hyperspeed from '@/components/ui/hyperspeed';
 
 export default function HomePage() {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4 overflow-hidden">
-      <ShapeBlur
-        className="absolute inset-0 z-0"
-        variation={0}
-        shapeSize={0.5}
-        roundness={0.2}
-        borderSize={0.03}
-        circleSize={0.4}
-        circleEdge={0.8}
-      />
+      <div className="absolute inset-0 z-0 opacity-50" style={{ maskImage: 'radial-gradient(ellipse at center, white 20%, transparent 70%)' }}>
+        <Hyperspeed
+          effectOptions={{
+            colors: {
+              roadColor: 0x080808,
+              islandColor: 0x0a0a0a,
+              background: 0x000000,
+              shoulderLines: 0x293b5f,
+              brokenLines: 0x293b5f,
+              leftCars: [0x5f7a61, 0x4a6a51, 0x3e5a45],
+              rightCars: [0x293b5f, 0x1f2d4a, 0x1a253f],
+              sticks: 0x5f7a61,
+            },
+          }}
+        />
+      </div>
       <div className="relative z-10 w-full max-w-md">
         <Tabs defaultValue="student" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
@@ -42,13 +49,13 @@ export default function HomePage() {
             <TabsTrigger value="admin">Admin</TabsTrigger>
           </TabsList>
           <AnimatePresence mode="wait">
-            <TabsContent value="student" key="student">
+            <TabsContent key="student" value="student">
               <StudentAuthForm />
             </TabsContent>
-            <TabsContent value="teacher" key="teacher">
+            <TabsContent key="teacher" value="teacher">
               <TeacherAuthForm />
             </TabsContent>
-            <TabsContent value="admin" key="admin">
+            <TabsContent key="admin" value="admin">
               <AdminLoginForm />
             </TabsContent>
           </AnimatePresence>
