@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
+import { ModeToggle } from '@/components/ui/mode-toggle';
 
 
 export default function StudentSettingsPage() {
@@ -29,7 +30,10 @@ export default function StudentSettingsPage() {
 
     return (
         <div className="grid gap-6">
-            <h1 className="text-2xl font-semibold md:text-3xl">Settings</h1>
+            <div className="flex items-center justify-between">
+              <h1 className="text-2xl font-semibold md:text-3xl">Settings</h1>
+              <ModeToggle />
+            </div>
             <Card>
                 <CardHeader>
                 <CardTitle>Security</CardTitle>

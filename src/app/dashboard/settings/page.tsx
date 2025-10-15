@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
+import { ModeToggle } from '@/components/ui/mode-toggle';
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -44,7 +45,10 @@ export default function SettingsPage() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-2xl font-semibold md:text-3xl">Settings</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold md:text-3xl">Settings</h1>
+        <ModeToggle />
+      </div>
       <Card>
         <CardHeader>
           <CardTitle>Personal Information</CardTitle>
