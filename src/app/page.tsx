@@ -1,8 +1,12 @@
 
 'use client';
 
-import Link from 'next/link';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
+import { signInWithPopup } from 'firebase/auth';
 
 import {
   Card,
@@ -22,22 +26,42 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Hyperspeed from '@/components/ui/hyperspeed';
-import { useRouter } from 'next/navigation';
-import { signInWithPopup } from 'firebase/auth';
 import { auth, googleProvider } from '@/lib/firebase/config';
+import { signInAction, signUpAction } from './actions';
+import { useToast } from '@/hooks/use-toast';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 
 function GoogleSignInButton() {
   const router = useRouter();
+  const { toast } = useToast();
+
   const handleGoogleSignIn = async () => {
     if (!auth || !googleProvider) {
       console.error('Firebase auth or googleProvider is not initialized.');
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Firebase is not configured correctly.',
+      });
       return;
     }
     try {
       await signInWithPopup(auth, googleProvider);
       router.push('/dashboard');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Google Sign-In Error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Google Sign-In Failed',
+        description: error.message,
+      });
     }
   };
 
@@ -91,13 +115,13 @@ export default function HomePage() {
           </TabsList>
           <AnimatePresence mode="wait">
             <TabsContent key="student" value="student">
-              <StudentAuthForm />
+              <AuthForm />
             </TabsContent>
             <TabsContent key="teacher" value="teacher">
-              <TeacherAuthForm />
+              <AuthForm />
             </TabsContent>
             <TabsContent key="admin" value="admin">
-              <AdminLoginForm />
+              <AuthForm isAdmin />
             </TabsContent>
           </AnimatePresence>
         </Tabs>
@@ -106,189 +130,117 @@ export default function HomePage() {
   );
 }
 
-function StudentAuthForm() {
+const authSchema = z.object({
+  email: z.string().email({ message: 'Invalid email address.' }),
+  password: z
+    .string()
+    .min(6, { message: 'Password must be at least 6 characters.' }),
+});
+
+function AuthForm({ isAdmin = false }) {
+  const defaultTab = isAdmin ? 'login' : 'login';
   return (
-    <Tabs defaultValue="login" className="w-full">
-      <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="login">Login</TabsTrigger>
-        <TabsTrigger value="signup">Sign Up</TabsTrigger>
-      </TabsList>
+    <Tabs defaultValue={defaultTab} className="w-full">
+      {!isAdmin && (
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="login">Login</TabsTrigger>
+          <TabsTrigger value="signup">Sign Up</TabsTrigger>
+        </TabsList>
+      )}
       <AnimatePresence mode="wait">
-        <TabsContent value="login" key="student-login">
-          <Card>
-            <CardHeader>
-              <CardTitle>Student Login</CardTitle>
-              <CardDescription>
-                Enter your credentials to access your dashboard.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="student-email-login">Email</Label>
-                <Input
-                  id="student-email-login"
-                  type="email"
-                  placeholder="m@example.com"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="student-password-login">Password</Label>
-                <Input id="student-password-login" type="password" />
-              </div>
-            </CardContent>
-            <CardFooter className="flex-col gap-4">
-              <Button className="w-full">Login</Button>
-              <GoogleSignInButton />
-            </CardFooter>
-          </Card>
+        <TabsContent value="login" key="login">
+          <AuthCard type="login" isAdmin={isAdmin} />
         </TabsContent>
-        <TabsContent value="signup" key="student-signup">
-          <Card>
-            <CardHeader>
-              <CardTitle>Student Sign Up</CardTitle>
-              <CardDescription>
-                Create an account to get started.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="student-name-signup">Full Name</Label>
-                <Input
-                  id="student-name-signup"
-                  type="text"
-                  placeholder="John Doe"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="student-email-signup">Email</Label>
-                <Input
-                  id="student-email-signup"
-                  type="email"
-                  placeholder="m@example.com"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="student-password-signup">Password</Label>
-                <Input id="student-password-signup" type="password" />
-              </div>
-            </CardContent>
-            <CardFooter className="flex-col gap-4">
-              <Button className="w-full">Sign Up</Button>
-              <GoogleSignInButton />
-            </CardFooter>
-          </Card>
+        <TabsContent value="signup" key="signup">
+          {!isAdmin && <AuthCard type="signup" />}
         </TabsContent>
       </AnimatePresence>
     </Tabs>
   );
 }
 
-function TeacherAuthForm() {
-  return (
-    <Tabs defaultValue="login" className="w-full">
-      <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="login">Login</TabsTrigger>
-        <TabsTrigger value="signup">Sign Up</TabsTrigger>
-      </TabsList>
-      <AnimatePresence mode="wait">
-        <TabsContent value="login" key="teacher-login">
-          <Card>
-            <CardHeader>
-              <CardTitle>Teacher Login</CardTitle>
-              <CardDescription>
-                Enter your credentials to access your portal.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="teacher-email-login">Email</Label>
-                <Input
-                  id="teacher-email-login"
-                  type="email"
-                  placeholder="m@example.com"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="teacher-password-login">Password</Label>
-                <Input id="teacher-password-login" type="password" />
-              </div>
-            </CardContent>
-            <CardFooter className="flex-col gap-4">
-              <Button className="w-full">Login</Button>
-              <GoogleSignInButton />
-            </CardFooter>
-          </Card>
-        </TabsContent>
-        <TabsContent value="signup" key="teacher-signup">
-          <Card>
-            <CardHeader>
-              <CardTitle>Teacher Sign Up</CardTitle>
-              <CardDescription>
-                Create an account to get started.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="teacher-name-signup">Full Name</Label>
-                <Input
-                  id="teacher-name-signup"
-                  type="text"
-                  placeholder="Mr. Smith"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="teacher-email-signup">Email</Label>
-                <Input
-                  id="teacher-email-signup"
-                  type="email"
-                  placeholder="m@example.com"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="teacher-password-signup">Password</Label>
-                <Input id="teacher-password-signup" type="password" />
-              </div>
-            </CardContent>
-            <CardFooter className="flex-col gap-4">
-              <Button className="w-full">Sign Up</Button>
-              <GoogleSignInButton />
-            </CardFooter>
-          </Card>
-        </TabsContent>
-      </AnimatePresence>
-    </Tabs>
-  );
-}
+function AuthCard({
+  type,
+  isAdmin = false,
+}: {
+  type: 'login' | 'signup';
+  isAdmin?: boolean;
+}) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const form = useForm<z.infer<typeof authSchema>>({
+    resolver: zodResolver(authSchema),
+    defaultValues: { email: '', password: '' },
+  });
 
-function AdminLoginForm() {
+  const isLogin = type === 'login';
+  const title = isAdmin
+    ? 'Admin Login'
+    : isLogin
+      ? 'Login'
+      : 'Sign Up';
+  const description = isLogin
+    ? 'Enter your credentials to access your dashboard.'
+    : 'Create an account to get started.';
+
+  const onSubmit = async (values: z.infer<typeof authSchema>) => {
+    const action = isLogin ? signInAction : signUpAction;
+    const result = await action(values);
+    if (result.success) {
+      router.push('/dashboard');
+    } else {
+      toast({
+        variant: 'destructive',
+        title: `Authentication Failed`,
+        description: result.error,
+      });
+    }
+  };
+
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Admin Login</CardTitle>
-        <CardDescription>
-          Enter your admin credentials to access the dashboard.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="admin-email-login">Email</Label>
-          <Input
-            id="admin-email-login"
-            type="email"
-            placeholder="admin@example.com"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="admin-password-login">Password</Label>
-          <Input id="admin-password-login" type="password" />
-        </div>
-      </CardContent>
-      <CardFooter className="flex flex-col gap-4">
-        <Button className="w-full" asChild>
-          <Link href="/dashboard">Login</Link>
-        </Button>
-        <GoogleSignInButton />
-      </CardFooter>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <CardHeader>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input placeholder="m@example.com" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Password</FormLabel>
+                  <FormControl>
+                    <Input type="password" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+          <CardFooter className="flex-col gap-4">
+            <Button className="w-full" type="submit">
+              {isLogin ? 'Login' : 'Sign Up'}
+            </Button>
+            <GoogleSignInButton />
+          </CardFooter>
+        </form>
+      </Form>
     </Card>
   );
 }
