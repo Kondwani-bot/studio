@@ -8,48 +8,28 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { UserApplication } from '@/lib/types';
-import { collection } from 'firebase/firestore';
 import { AnimatedList } from '../ui/animated-list';
 import { Button } from '../ui/button';
-import { approveUserAction, declineUserAction } from '@/app/auth-actions';
 import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
+import { initialApplications } from '@/lib/data';
 
 export function ApplicationList() {
-  const firestore = useFirestore();
   const { toast } = useToast();
-  const applicationsCollection = useMemoFirebase(
-    () => collection(firestore, 'userApplications'),
-    [firestore]
-  );
-  const { data: applications, isLoading } =
-    useCollection<UserApplication>(applicationsCollection);
+  const [applications, setApplications] = useState<UserApplication[]>(initialApplications);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleApprove = async (application: UserApplication) => {
     toast({ title: 'Approving application...' });
-    const result = await approveUserAction({ 
-        applicationId: application.id,
-        email: application.email,
-        firstName: application.firstName,
-        lastName: application.lastName,
-        role: application.role
-    });
-    if (result.success) {
-      toast({ title: 'Application Approved', description: `${application.firstName} ${application.lastName} is now a user.` });
-    } else {
-      toast({ variant: 'destructive', title: 'Approval Failed', description: result.error });
-    }
+    setApplications(prev => prev.filter(a => a.id !== application.id));
+    toast({ title: 'Application Approved', description: `${application.firstName} ${application.lastName} is now a user.` });
   };
 
   const handleDecline = async (application: UserApplication) => {
     toast({ title: 'Declining application...' });
-    const result = await declineUserAction({ applicationId: application.id });
-     if (result.success) {
-      toast({ title: 'Application Declined' });
-    } else {
-      toast({ variant: 'destructive', title: 'Decline Failed', description: result.error });
-    }
+    setApplications(prev => prev.filter(a => a.id !== application.id));
+    toast({ title: 'Application Declined' });
   };
 
   const renderItem = (application: UserApplication) => (

@@ -37,56 +37,22 @@ import {
 import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
 import { announcements } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
-import { useUser } from '@/firebase';
-import { signOutAction } from '@/app/auth-actions';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
+
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
 
   const handleLogout = async () => {
-    await signOutAction();
+    toast({
+      title: 'Logged Out',
+      description: 'You have been successfully logged out.',
+    });
     router.push('/');
   };
 
-  useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/');
-    }
-  }, [user, isUserLoading, router]);
-
-  if (isUserLoading) {
-    return (
-      <div className="flex min-h-screen w-full flex-col">
-        <header className="sticky top-0 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-          <Skeleton className="h-8 w-14" />
-          <div className="flex-1">
-            <Skeleton className="h-8 w-24" />
-          </div>
-          <Skeleton className="h-8 w-8 rounded-full" />
-          <Skeleton className="h-8 w-8 rounded-full" />
-        </header>
-        <main className="flex-1 p-4 sm:px-6 sm:py-0">
-          <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-4">
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-          </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
-            <Skeleton className="h-64 w-full" />
-            <Skeleton className="h-64 w-full" />
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return null;
-  }
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -297,16 +263,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               >
                 <Avatar className="h-8 w-8">
                   <AvatarImage
-                    src={user.photoURL ?? PLACEHOLDER_AVATAR.imageUrl}
+                    src={PLACEHOLDER_AVATAR.imageUrl}
                     alt="User"
                     data-ai-hint={PLACEHOLDER_AVATAR.imageHint}
                   />
-                  <AvatarFallback>{user.email?.[0].toUpperCase() ?? 'U'}</AvatarFallback>
+                  <AvatarFallback>A</AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{user.displayName ?? user.email}</DropdownMenuLabel>
+              <DropdownMenuLabel>Admin User</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link href="/dashboard/settings">Settings</Link>

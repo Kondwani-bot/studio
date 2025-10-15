@@ -11,6 +11,7 @@ export type Teacher = {
   firstName: string;
   lastName: string;
   email: string;
+  subjectIds?: string[];
 };
 
 export type Announcement = {

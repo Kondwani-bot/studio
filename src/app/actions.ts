@@ -1,41 +1,4 @@
 
 'use server';
 
-import {
-  generateAttendanceSummary,
-  type AttendanceSummaryInput,
-} from '@/ai/flows/attendance-summaries';
-import { z } from 'zod';
-
-const attendanceFormSchema = z.object({
-  studentName: z.string(),
-  absences: z.number(),
-  allowableAbsences: z.number(),
-  attendanceRecords: z.string(),
-});
-
-type FormState = {
-  summary: string | null;
-  error: string | null;
-};
-
-export async function generateAttendanceSummaryAction(
-  input: AttendanceSummaryInput
-): Promise<FormState> {
-  const validatedFields = attendanceFormSchema.safeParse(input);
-
-  if (!validatedFields.success) {
-    return {
-      summary: null,
-      error: 'Invalid input.',
-    };
-  }
-
-  try {
-    const result = await generateAttendanceSummary(validatedFields.data);
-    return { summary: result.summary, error: null };
-  } catch (e: any) {
-    console.error(e);
-    return { summary: null, error: e.message || 'Failed to generate summary.' };
-  }
-}
+// This file is reserved for server-side actions, currently empty.

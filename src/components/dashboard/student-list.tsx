@@ -3,21 +3,12 @@
 
 import { useState } from 'react';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FilePen, Plus, Trash2 } from 'lucide-react';
 import {
@@ -42,19 +33,15 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AnimatedList } from '../ui/animated-list';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { Student } from '@/lib/types';
-import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { collection, doc } from 'firebase/firestore';
+import { initialStudents } from '@/lib/data';
+import { useToast } from '@/hooks/use-toast';
 
 
 export function StudentList() {
-  const firestore = useFirestore();
-  const studentsCollection = useMemoFirebase(
-    () => collection(firestore, 'students'),
-    [firestore]
-  );
-  const { data: students, isLoading } = useCollection<Student>(studentsCollection);
+  const { toast } = useToast();
+  const [students, setStudents] = useState<Student[]>(initialStudents);
+  const [isLoading, setIsLoading] = useState(false); // Simulate loading state
 
   const [isNewStudentDialogOpen, setIsNewStudentDialogOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
@@ -63,41 +50,40 @@ export function StudentList() {
     e.preventDefault();
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const newStudent: Omit<Student, 'id'> = {
+    const newStudent: Student = {
+      id: `S${String(Date.now()).slice(-4)}`,
       firstName: formData.get('firstName') as string,
       lastName: formData.get('lastName') as string,
       email: formData.get('email') as string,
       classId: formData.get('classId') as string,
     };
-
-    if (studentsCollection) {
-      addDocumentNonBlocking(studentsCollection, newStudent);
-    }
+    
+    setStudents(prev => [...prev, newStudent]);
+    toast({ title: 'Student Added', description: `${newStudent.firstName} has been added.` });
     setIsNewStudentDialogOpen(false);
   };
 
   const handleUpdateStudent = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!editingStudent || !firestore) return;
+    if (!editingStudent) return;
 
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const updatedData = {
+    const updatedData: Partial<Student> = {
       firstName: formData.get('firstName') as string,
       lastName: formData.get('lastName') as string,
       email: formData.get('email') as string,
       classId: formData.get('classId') as string,
     };
 
-    const studentDocRef = doc(firestore, 'students', editingStudent.id);
-    updateDocumentNonBlocking(studentDocRef, updatedData);
+    setStudents(prev => prev.map(s => s.id === editingStudent.id ? { ...s, ...updatedData } : s));
+    toast({ title: 'Student Updated', description: 'Student details have been updated.' });
     setEditingStudent(null);
   };
 
   const handleDeleteStudent = (studentId: string) => {
-    if (!firestore) return;
-    const studentDocRef = doc(firestore, 'students', studentId);
-    deleteDocumentNonBlocking(studentDocRef);
+    setStudents(prev => prev.filter(s => s.id !== studentId));
+    toast({ title: 'Student Deleted', variant: 'destructive' });
   };
 
   const renderItem = (student: Student) => (

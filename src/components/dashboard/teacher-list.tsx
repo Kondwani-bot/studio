@@ -34,18 +34,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Teacher } from '@/lib/types';
 import { AnimatedList } from '../ui/animated-list';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc } from 'firebase/firestore';
-import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { initialTeachers } from '@/lib/data';
+import { useToast } from '@/hooks/use-toast';
 
 export function TeacherList() {
-  const firestore = useFirestore();
-  const teachersCollection = useMemoFirebase(
-    () => collection(firestore, 'teachers'),
-    [firestore]
-  );
-  const { data: teachers, isLoading } = useCollection<Teacher>(teachersCollection);
-  
+  const { toast } = useToast();
+  const [teachers, setTeachers] = useState<Teacher[]>(initialTeachers);
+  const [isLoading, setIsLoading] = useState(false);
+
   const [isNewTeacherDialogOpen, setIsNewTeacherDialogOpen] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null);
 
@@ -53,38 +49,38 @@ export function TeacherList() {
     e.preventDefault();
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const newTeacher: Omit<Teacher, 'id'> = {
+    const newTeacher: Teacher = {
+      id: `T${String(Date.now()).slice(-4)}`,
       firstName: formData.get('firstName') as string,
       lastName: formData.get('lastName') as string,
       email: formData.get('email') as string,
     };
-    if (teachersCollection) {
-      addDocumentNonBlocking(teachersCollection, newTeacher);
-    }
+    
+    setTeachers(prev => [...prev, newTeacher]);
+    toast({ title: 'Teacher Added', description: `${newTeacher.firstName} has been added.` });
     setIsNewTeacherDialogOpen(false);
   };
 
   const handleUpdateTeacher = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!editingTeacher || !firestore) return;
+    if (!editingTeacher) return;
 
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const updatedData = {
+    const updatedData: Partial<Teacher> = {
       firstName: formData.get('firstName') as string,
       lastName: formData.get('lastName') as string,
       email: formData.get('email') as string,
     };
 
-    const teacherDocRef = doc(firestore, 'teachers', editingTeacher.id);
-    updateDocumentNonBlocking(teacherDocRef, updatedData);
+    setTeachers(prev => prev.map(t => t.id === editingTeacher.id ? { ...t, ...updatedData } : t));
+    toast({ title: 'Teacher Updated', description: 'Teacher details have been updated.' });
     setEditingTeacher(null);
   };
 
   const handleDeleteTeacher = (teacherId: string) => {
-    if (!firestore) return;
-    const teacherDocRef = doc(firestore, 'teachers', teacherId);
-    deleteDocumentNonBlocking(teacherDocRef);
+    setTeachers(prev => prev.filter(t => t.id !== teacherId));
+    toast({ title: 'Teacher Deleted', variant: 'destructive' });
   };
 
   const renderItem = (teacher: Teacher) => (

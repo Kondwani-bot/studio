@@ -6,12 +6,6 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import {
-  signInWithPopup,
-  GoogleAuthProvider,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-} from 'firebase/auth';
 
 import {
   Card,
@@ -39,43 +33,17 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { useAuth } from '@/firebase';
-import { signInAction, submitApplicationAction } from './auth-actions';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 function GoogleSignInButton() {
   const router = useRouter();
   const { toast } = useToast();
-  const auth = useAuth();
-  const googleProvider = new GoogleAuthProvider();
 
   const handleGoogleSignIn = async () => {
-    if (!auth) {
-      console.error('Firebase auth is not initialized.');
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Firebase is not configured correctly.',
-      });
-      return;
-    }
-    try {
-      await signInWithPopup(auth, googleProvider);
-      router.push('/dashboard');
-    } catch (error: any) {
-      console.error('Google Sign-In Error:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Google Sign-In Failed',
-        description: error.message,
-      });
-    }
+    toast({
+      title: 'Simulating Google Sign-In',
+      description: 'Redirecting to dashboard...',
+    });
+    router.push('/dashboard');
   };
 
   return (
@@ -192,7 +160,6 @@ function AuthCard({
 }) {
   const router = useRouter();
   const { toast } = useToast();
-  const auth = useAuth();
 
   const isLogin = type === 'login';
   const currentSchema = isLogin ? loginSchema : signupSchema;
@@ -209,43 +176,24 @@ function AuthCard({
     : 'Create an account to get started.';
 
   const onSubmit = async (values: z.infer<typeof currentSchema>) => {
-    if (!auth && isLogin) {
-      toast({
-        variant: 'destructive',
-        title: 'Authentication Error',
-        description: 'Firebase service is not available.',
-      });
-      return;
-    }
-
     try {
       if (isLogin) {
-        await signInWithEmailAndPassword(auth!, values.email, values.password);
+        toast({
+          title: 'Simulating Login',
+          description: "You've been successfully logged in.",
+        });
         router.push('/dashboard');
       } else {
-        const result = await submitApplicationAction({
-            ...(values as z.infer<typeof signupSchema>),
-            role,
+         toast({
+            title: 'Application Submitted',
+            description: "Your application is awaiting admin approval.",
         });
-
-        if (result.success) {
-            toast({
-                title: 'Application Submitted',
-                description: "Your application is awaiting admin approval.",
-            });
-            form.reset();
-        } else {
-            toast({
-                variant: 'destructive',
-                title: 'Application Failed',
-                description: result.error || 'An unknown error occurred.',
-            });
-        }
+        form.reset();
       }
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: `Authentication Failed`,
+        title: `Simulation Failed`,
         description: error.message,
       });
     }
