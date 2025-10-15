@@ -8,34 +8,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
 import { AnalyticsCharts } from '@/components/dashboard/analytics-charts';
-import { useRouter } from 'next/navigation';
-import { signOutAction } from '@/app/actions';
-import { useAuth } from '@/lib/firebase/auth';
-import { useEffect } from 'react';
 
 export default function DashboardPage() {
-  const { user, isLoading } = useAuth();
-  const router = useRouter();
-
-  const handleLogout = async () => {
-    await signOutAction();
-    router.push('/');
-  };
-  
-  if (isLoading || !user) {
-    return null;
-  }
-
   return (
     <>
-      <div className="flex justify-end">
-        <Button onClick={handleLogout} variant="outline">
-          Logout
-        </Button>
-      </div>
       <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
