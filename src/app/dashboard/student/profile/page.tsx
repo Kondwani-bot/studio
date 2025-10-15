@@ -42,15 +42,15 @@ export default function StudentProfilePage() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-2xl font-semibold">Personal Profile</h1>
+      <h1 className="text-2xl font-semibold md:text-3xl">Personal Profile</h1>
         <Card>
             <CardHeader>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col sm:flex-row items-center gap-4">
                     <Avatar className="h-24 w-24">
                         <AvatarImage src={PLACEHOLDER_AVATAR.imageUrl} />
                         <AvatarFallback>AD</AvatarFallback>
                     </Avatar>
-                    <div>
+                    <div className="text-center sm:text-left">
                         <CardTitle className="text-3xl">{studentProfile.name}</CardTitle>
                         <CardDescription>Student ID: {studentProfile.studentId} | Class: {studentProfile.class}</CardDescription>
                     </div>
@@ -58,40 +58,40 @@ export default function StudentProfilePage() {
             </CardHeader>
             <CardContent className="space-y-6">
                 <div>
-                    <h3 className="font-semibold text-lg mb-2">Contact Information</h3>
+                    <h3 className="font-semibold text-lg mb-4">Contact Information</h3>
                     <div className="grid md:grid-cols-2 gap-4 text-sm">
-                        <div>
+                        <div className="grid gap-1">
                             <Label>Email</Label>
                             <p className="text-muted-foreground">{studentProfile.email}</p>
                         </div>
-                        <div>
+                        <div className="grid gap-1">
                             <Label>Phone Number</Label>
                             <p className="text-muted-foreground">{studentProfile.phone}</p>
                         </div>
-                        <div className="col-span-2">
+                        <div className="md:col-span-2 grid gap-1">
                             <Label>Address</Label>
                             <p className="text-muted-foreground">{studentProfile.address}</p>
                         </div>
                     </div>
                 </div>
                  <div>
-                    <h3 className="font-semibold text-lg mb-2">Guardian Information</h3>
+                    <h3 className="font-semibold text-lg mb-4">Guardian Information</h3>
                     <div className="grid md:grid-cols-2 gap-4 text-sm">
-                        <div>
+                        <div className="grid gap-1">
                             <Label>Name</Label>
                             <p className="text-muted-foreground">{studentProfile.guardian.name} ({studentProfile.guardian.relation})</p>
                         </div>
-                        <div>
+                        <div className="grid gap-1">
                             <Label>Phone Number</Label>
                             <p className="text-muted-foreground">{studentProfile.guardian.phone}</p>
                         </div>
-                        <div className="col-span-2">
+                        <div className="md:col-span-2 grid gap-1">
                             <Label>Email</Label>
                             <p className="text-muted-foreground">{studentProfile.guardian.email}</p>
                         </div>
                     </div>
                 </div>
-                <div className="flex justify-end">
+                <div className="flex justify-end pt-4">
                     <Button onClick={handleUpdate}>Request to Update Information</Button>
                 </div>
             </CardContent>
@@ -99,4 +99,3 @@ export default function StudentProfilePage() {
     </div>
   );
 }
-

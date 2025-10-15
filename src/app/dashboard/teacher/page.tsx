@@ -28,7 +28,7 @@ const teacherData = {
 export default function TeacherDashboardPage() {
   return (
     <div className="grid gap-6">
-      <h1 className="text-2xl font-semibold">Teacher Dashboard</h1>
+      <h1 className="text-2xl font-semibold md:text-3xl">Teacher Dashboard</h1>
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -83,8 +83,8 @@ export default function TeacherDashboardPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Student Name</TableHead>
-                <TableHead>Class</TableHead>
-                <TableHead>Current Grade</TableHead>
+                <TableHead className="hidden sm:table-cell">Class</TableHead>
+                <TableHead className="hidden md:table-cell">Current Grade</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -93,9 +93,10 @@ export default function TeacherDashboardPage() {
                 <TableRow key={student.id}>
                   <TableCell>
                     {student.firstName} {student.lastName}
+                     <div className="text-muted-foreground text-xs sm:hidden">{student.classId} | A-</div>
                   </TableCell>
-                  <TableCell>{student.classId}</TableCell>
-                  <TableCell>A-</TableCell>
+                  <TableCell className="hidden sm:table-cell">{student.classId}</TableCell>
+                  <TableCell className="hidden md:table-cell">A-</TableCell>
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm">
                       Update Grade

@@ -46,7 +46,7 @@ export default function StudentAttendancePage() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-2xl font-semibold">Attendance</h1>
+      <h1 className="text-2xl font-semibold md:text-3xl">Attendance</h1>
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -97,7 +97,7 @@ export default function StudentAttendancePage() {
                     <Button
                         variant={"outline"}
                         className={cn(
-                        "w-[280px] justify-start text-left font-normal",
+                        "w-full sm:w-[280px] justify-start text-left font-normal",
                         !date && "text-muted-foreground"
                         )}
                     >

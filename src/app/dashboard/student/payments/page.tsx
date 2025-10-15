@@ -43,7 +43,7 @@ const paymentHistory = [
 export default function PaymentsPage() {
   return (
     <div className="grid gap-6">
-      <h1 className="text-2xl font-semibold">Fees & Payments</h1>
+      <h1 className="text-2xl font-semibold md:text-3xl">Fees & Payments</h1>
         <div className="grid gap-6 md:grid-cols-2">
             <Card>
                 <CardHeader>
@@ -58,7 +58,7 @@ export default function PaymentsPage() {
                                 <span className="font-medium">${item.amount.toLocaleString()}</span>
                             </div>
                         ))}
-                         <div className="flex justify-between border-t pt-4">
+                         <div className="flex justify-between border-t pt-4 mt-4">
                             <span className="text-lg font-semibold">Total</span>
                             <span className="text-lg font-semibold">${feeDetails.total.toLocaleString()}</span>
                         </div>
@@ -95,7 +95,7 @@ export default function PaymentsPage() {
                             <TableRow>
                                 <TableHead>Date</TableHead>
                                 <TableHead>Amount</TableHead>
-                                <TableHead>Status</TableHead>
+                                <TableHead className="hidden sm:table-cell">Status</TableHead>
                                 <TableHead className="text-right">Receipt</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -104,7 +104,7 @@ export default function PaymentsPage() {
                                 <TableRow key={payment.id}>
                                     <TableCell>{payment.date}</TableCell>
                                     <TableCell>${payment.amount.toLocaleString()}</TableCell>
-                                    <TableCell>
+                                    <TableCell className="hidden sm:table-cell">
                                         <Badge>{payment.status}</Badge>
                                     </TableCell>
                                     <TableCell className="text-right">

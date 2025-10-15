@@ -10,7 +10,7 @@ import {
 export default function AttendancePage() {
   return (
     <div className="grid gap-4">
-      <h1 className="text-2xl font-semibold">Attendance Management</h1>
+      <h1 className="text-2xl font-semibold md:text-3xl">Attendance Management</h1>
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -59,7 +59,7 @@ export default function AttendancePage() {
           </CardContent>
         </Card>
       </div>
-      <div className="max-w-2xl">
+      <div className="max-w-full lg:max-w-2xl">
         <AttendanceSummary />
       </div>
     </div>

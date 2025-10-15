@@ -35,15 +35,15 @@ export default function StudentDashboardPage() {
           <AvatarFallback>SN</AvatarFallback>
         </Avatar>
         <div>
-          <h1 className="text-2xl font-bold">Welcome, {studentData.name}!</h1>
-          <p className="text-muted-foreground">
+          <h1 className="text-xl font-bold sm:text-2xl">Welcome, {studentData.name}!</h1>
+          <p className="text-sm text-muted-foreground sm:text-base">
             Here's your summary for today.
           </p>
         </div>
       </div>
 
       {/* Overview Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Attendance</CardTitle>
@@ -108,8 +108,8 @@ export default function StudentDashboardPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Subject</TableHead>
-                  <TableHead>Assignment</TableHead>
-                  <TableHead>Due Date</TableHead>
+                  <TableHead className="hidden sm:table-cell">Assignment</TableHead>
+                  <TableHead className="hidden md:table-cell">Due Date</TableHead>
                   <TableHead className="text-center">Status</TableHead>
                   <TableHead className="text-right">Action</TableHead>
                 </TableRow>
@@ -117,11 +117,15 @@ export default function StudentDashboardPage() {
               <TableBody>
                 {assignments.map((assignment) => (
                   <TableRow key={assignment.id}>
-                    <TableCell>{assignment.subject}</TableCell>
-                    <TableCell className="font-medium">
+                    <TableCell>
+                        <div>{assignment.subject}</div>
+                        <div className="text-muted-foreground text-xs sm:hidden">{assignment.title}</div>
+                        <div className="text-muted-foreground text-xs md:hidden">{assignment.dueDate}</div>
+                    </TableCell>
+                    <TableCell className="font-medium hidden sm:table-cell">
                       {assignment.title}
                     </TableCell>
-                    <TableCell>{assignment.dueDate}</TableCell>
+                    <TableCell className="hidden md:table-cell">{assignment.dueDate}</TableCell>
                     <TableCell className="text-center">
                       <Badge
                         variant={
@@ -136,8 +140,8 @@ export default function StudentDashboardPage() {
                     <TableCell className="text-right">
                       {assignment.status !== 'Submitted' && (
                         <Button variant="outline" size="sm">
-                          <Upload className="mr-2 h-4 w-4" />
-                          Submit
+                          <Upload className="mr-0 h-4 w-4 sm:mr-2" />
+                          <span className="hidden sm:inline">Submit</span>
                         </Button>
                       )}
                     </TableCell>

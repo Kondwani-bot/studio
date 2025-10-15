@@ -49,15 +49,15 @@ export default function MessagesPage() {
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(messages[0]);
 
   return (
-    <div className="grid gap-6 h-[calc(100vh-8rem)]">
-      <h1 className="text-2xl font-semibold">Messages</h1>
+    <div className="grid gap-6 h-[calc(100vh-8rem)] md:h-[calc(100vh-10rem)]">
+      <h1 className="text-2xl font-semibold md:text-3xl">Messages</h1>
       <div className="grid md:grid-cols-3 gap-6 h-full">
         <div className="md:col-span-1 flex flex-col gap-4">
             <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input placeholder="Search messages..." className="pl-8" />
             </div>
-          <Card className="flex-grow">
+          <Card className="flex-grow overflow-y-auto">
             <CardContent className="p-2">
                 {messages.map(msg => (
                     <button key={msg.id} onClick={() => setSelectedMessage(msg)} className={`flex items-start gap-3 p-3 w-full text-left rounded-lg transition-colors ${selectedMessage?.id === msg.id ? 'bg-muted' : 'hover:bg-muted/50'}`}>
@@ -65,7 +65,7 @@ export default function MessagesPage() {
                             <AvatarImage src={msg.avatar} alt={msg.sender} />
                             <AvatarFallback>{msg.sender.charAt(0)}</AvatarFallback>
                         </Avatar>
-                        <div className="flex-1">
+                        <div className="flex-1 overflow-hidden">
                             <p className={`font-medium ${!msg.read ? 'font-bold' : ''}`}>{msg.sender}</p>
                             <p className={`text-sm text-muted-foreground truncate ${!msg.read ? 'text-foreground' : ''}`}>{msg.subject}</p>
                         </div>
@@ -87,7 +87,7 @@ export default function MessagesPage() {
                     <CardDescription>From: {selectedMessage.sender}</CardDescription>
                 </div>
               </CardHeader>
-              <CardContent className="flex-grow">
+              <CardContent className="flex-grow overflow-y-auto">
                 <p className="whitespace-pre-wrap">{selectedMessage.body}</p>
               </CardContent>
                <CardContent>

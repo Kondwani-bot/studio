@@ -39,9 +39,9 @@ const studyMaterials = [
 export default function AcademicsPage() {
   return (
     <div className="grid gap-6">
-      <h1 className="text-2xl font-semibold">Academics</h1>
-      <Tabs defaultValue="subjects">
-        <TabsList>
+      <h1 className="text-2xl font-semibold md:text-3xl">Academics</h1>
+      <Tabs defaultValue="subjects" className="w-full">
+        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3">
           <TabsTrigger value="subjects">Subjects</TabsTrigger>
           <TabsTrigger value="results">Exams & Results</TabsTrigger>
           <TabsTrigger value="materials">Study Materials</TabsTrigger>
@@ -118,7 +118,7 @@ export default function AcademicsPage() {
             <CardContent>
               <div className="grid gap-4">
                 {studyMaterials.map((material) => (
-                  <div key={material.id} className="flex items-center justify-between rounded-lg border p-3">
+                  <div key={material.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-lg border p-3 gap-4">
                     <div className="flex items-center gap-3">
                         <FileText className="h-6 w-6 text-muted-foreground" />
                         <div>
@@ -126,7 +126,7 @@ export default function AcademicsPage() {
                             <p className="text-sm text-muted-foreground">{material.subject} - {material.type}</p>
                         </div>
                     </div>
-                    <Button variant="outline" size="sm">
+                    <Button variant="outline" size="sm" className="w-full sm:w-auto">
                       <Download className="mr-2 h-4 w-4" />
                       Download
                     </Button>

@@ -10,7 +10,7 @@ import {
 export default function AdminPage() {
   return (
     <div className="grid gap-4">
-      <h1 className="text-2xl font-semibold">Admin Panel</h1>
+      <h1 className="text-2xl font-semibold md:text-3xl">Admin Panel</h1>
       <ApplicationList />
     </div>
   );
