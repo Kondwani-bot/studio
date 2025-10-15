@@ -6,7 +6,12 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import {
+  signInWithPopup,
+  GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from 'firebase/auth';
 
 import {
   Card,
@@ -35,6 +40,14 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { useAuth } from '@/firebase';
+import { signInAction, submitApplicationAction } from './actions';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 function GoogleSignInButton() {
   const router = useRouter();
@@ -115,13 +128,13 @@ export default function HomePage() {
           </TabsList>
           <AnimatePresence mode="wait">
             <TabsContent key="student" value="student">
-              <AuthForm />
+              <AuthForm role="student" />
             </TabsContent>
             <TabsContent key="teacher" value="teacher">
-              <AuthForm />
+              <AuthForm role="teacher" />
             </TabsContent>
             <TabsContent key="admin" value="admin">
-              <AuthForm isAdmin />
+              <AuthForm role="admin" />
             </TabsContent>
           </AnimatePresence>
         </Tabs>
@@ -130,16 +143,25 @@ export default function HomePage() {
   );
 }
 
-const authSchema = z.object({
+const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z
     .string()
     .min(6, { message: 'Password must be at least 6 characters.' }),
 });
 
-function AuthForm({ isAdmin = false }) {
-  if (isAdmin) {
-    return <AuthCard type="login" isAdmin={true} />;
+const signupSchema = z.object({
+  firstName: z.string().min(2, { message: 'First name is required.' }),
+  lastName: z.string().min(2, { message: 'Last name is required.' }),
+  email: z.string().email({ message: 'Invalid email address.' }),
+  password: z
+    .string()
+    .min(6, { message: 'Password must be at least 6 characters.' }),
+});
+
+function AuthForm({ role }: { role: 'student' | 'teacher' | 'admin' }) {
+  if (role === 'admin') {
+    return <AuthCard type="login" role={role} />;
   }
 
   const defaultTab = 'login';
@@ -151,10 +173,10 @@ function AuthForm({ isAdmin = false }) {
       </TabsList>
       <AnimatePresence mode="wait">
         <TabsContent value="login" key="login">
-          <AuthCard type="login" isAdmin={isAdmin} />
+          <AuthCard type="login" role={role} />
         </TabsContent>
         <TabsContent value="signup" key="signup">
-          <AuthCard type="signup" isAdmin={isAdmin} />
+          <AuthCard type="signup" role={role} />
         </TabsContent>
       </AnimatePresence>
     </Tabs>
@@ -163,27 +185,31 @@ function AuthForm({ isAdmin = false }) {
 
 function AuthCard({
   type,
-  isAdmin = false,
+  role,
 }: {
   type: 'login' | 'signup';
-  isAdmin?: boolean;
+  role: 'student' | 'teacher' | 'admin';
 }) {
   const router = useRouter();
   const { toast } = useToast();
   const auth = useAuth();
-  const form = useForm<z.infer<typeof authSchema>>({
-    resolver: zodResolver(authSchema),
-    defaultValues: { email: '', password: '' },
-  });
 
   const isLogin = type === 'login';
-  const title = isAdmin ? 'Admin Login' : isLogin ? 'Login' : 'Sign Up';
+  const currentSchema = isLogin ? loginSchema : signupSchema;
+
+  const form = useForm<z.infer<typeof currentSchema>>({
+    resolver: zodResolver(currentSchema),
+    defaultValues: { email: '', password: '', ...(isLogin ? {} : { firstName: '', lastName: ''}) },
+  });
+
+  const title =
+    role === 'admin' ? 'Admin Login' : isLogin ? 'Login' : 'Sign Up';
   const description = isLogin
     ? 'Enter your credentials to access your dashboard.'
     : 'Create an account to get started.';
 
-  const onSubmit = async (values: z.infer<typeof authSchema>) => {
-    if (!auth) {
+  const onSubmit = async (values: z.infer<typeof currentSchema>) => {
+    if (!auth && isLogin) {
       toast({
         variant: 'destructive',
         title: 'Authentication Error',
@@ -191,16 +217,33 @@ function AuthCard({
       });
       return;
     }
-    
+
     try {
       if (isLogin) {
-        await signInWithEmailAndPassword(auth, values.email, values.password);
+        await signInWithEmailAndPassword(auth!, values.email, values.password);
+        router.push('/dashboard');
       } else {
-        await createUserWithEmailAndPassword(auth, values.email, values.password);
+        const result = await submitApplicationAction({
+            ...(values as z.infer<typeof signupSchema>),
+            role,
+        });
+
+        if (result.success) {
+            toast({
+                title: 'Application Submitted',
+                description: "Your application is awaiting admin approval.",
+            });
+            form.reset();
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Application Failed',
+                description: result.error || 'An unknown error occurred.',
+            });
+        }
       }
-      router.push('/dashboard');
     } catch (error: any) {
-       toast({
+      toast({
         variant: 'destructive',
         title: `Authentication Failed`,
         description: error.message,
@@ -217,6 +260,36 @@ function AuthCard({
             <CardDescription>{description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            {!isLogin && (
+                <>
+                    <FormField
+                    control={form.control}
+                    name="firstName"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>First Name</FormLabel>
+                        <FormControl>
+                            <Input placeholder="John" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="lastName"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Last Name</FormLabel>
+                        <FormControl>
+                            <Input placeholder="Doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+              </>
+            )}
             <FormField
               control={form.control}
               name="email"
@@ -248,7 +321,7 @@ function AuthCard({
             <Button className="w-full" type="submit">
               {isLogin ? 'Login' : 'Sign Up'}
             </Button>
-            {!isAdmin && <GoogleSignInButton />}
+            {role !== 'admin' && <GoogleSignInButton />}
           </CardFooter>
         </form>
       </Form>

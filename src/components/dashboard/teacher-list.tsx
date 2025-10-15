@@ -53,9 +53,10 @@ export function TeacherList() {
     e.preventDefault();
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const newTeacher = {
-      name: formData.get('name') as string,
-      subject: formData.get('subject') as string,
+    const newTeacher: Omit<Teacher, 'id'> = {
+      firstName: formData.get('firstName') as string,
+      lastName: formData.get('lastName') as string,
+      email: formData.get('email') as string,
     };
     if (teachersCollection) {
       addDocumentNonBlocking(teachersCollection, newTeacher);
@@ -70,8 +71,9 @@ export function TeacherList() {
     const form = e.currentTarget;
     const formData = new FormData(form);
     const updatedData = {
-      name: formData.get('name') as string,
-      subject: formData.get('subject') as string,
+      firstName: formData.get('firstName') as string,
+      lastName: formData.get('lastName') as string,
+      email: formData.get('email') as string,
     };
 
     const teacherDocRef = doc(firestore, 'teachers', editingTeacher.id);
@@ -88,12 +90,11 @@ export function TeacherList() {
   const renderItem = (teacher: Teacher) => (
     <div className="flex justify-between items-center w-full">
       <div className="flex-1">
-        <div className="font-medium">{teacher.name}</div>
+        <div className="font-medium">{teacher.firstName} {teacher.lastName}</div>
         <div className="hidden text-sm text-muted-foreground md:inline">
-          ID: {teacher.id}
+          {teacher.email}
         </div>
       </div>
-      <div className="flex-1">{teacher.subject}</div>
       <div className="text-right">
         <div className="flex justify-end gap-2">
           <Dialog
@@ -131,24 +132,35 @@ export function TeacherList() {
                 >
                   <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="name" className="text-right">
-                        Name
+                      <Label htmlFor="firstName" className="text-right">
+                        First Name
                       </Label>
                       <Input
-                        id="name"
-                        name="name"
-                        defaultValue={editingTeacher.name}
+                        id="firstName"
+                        name="firstName"
+                        defaultValue={editingTeacher.firstName}
+                        className="col-span-3"
+                      />
+                    </div>
+                     <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="lastName" className="text-right">
+                        Last Name
+                      </Label>
+                      <Input
+                        id="lastName"
+                        name="lastName"
+                        defaultValue={editingTeacher.lastName}
                         className="col-span-3"
                       />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="subject" className="text-right">
-                        Subject
+                      <Label htmlFor="email" className="text-right">
+                        Email
                       </Label>
                       <Input
-                        id="subject"
-                        name="subject"
-                        defaultValue={editingTeacher.subject}
+                        id="email"
+                        name="email"
+                        defaultValue={editingTeacher.email}
                         className="col-span-3"
                       />
                     </div>
@@ -212,16 +224,22 @@ export function TeacherList() {
             <form onSubmit={handleAddTeacher}>
               <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="new-name" className="text-right">
-                    Name
+                  <Label htmlFor="new-firstName" className="text-right">
+                    First Name
                   </Label>
-                  <Input id="new-name" name="name" className="col-span-3" required />
+                  <Input id="new-firstName" name="firstName" className="col-span-3" required />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="new-subject" className="text-right">
-                    Subject
+                  <Label htmlFor="new-lastName" className="text-right">
+                    Last Name
                   </Label>
-                  <Input id="new-subject" name="subject" className="col-span-3" required />
+                  <Input id="new-lastName" name="lastName" className="col-span-3" required />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="new-email" className="text-right">
+                    Email
+                  </Label>
+                  <Input id="new-email" name="email" className="col-span-3" required />
                 </div>
               </div>
               <DialogFooter>

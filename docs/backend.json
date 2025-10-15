@@ -6,30 +6,12 @@
       "type": "object",
       "description": "Represents an administrator user in the school management system.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Admin entity."
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The first name of the administrator."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The last name of the administrator."
-        },
-        "email": {
-          "type": "string",
-          "description": "The email address of the administrator.",
-          "format": "email"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the Admin entity." },
+        "firstName": { "type": "string", "description": "The first name of the administrator." },
+        "lastName": { "type": "string", "description": "The last name of the administrator." },
+        "email": { "type": "string", "description": "The email address of the administrator.", "format": "email" }
       },
-      "required": [
-        "id",
-        "firstName",
-        "lastName",
-        "email"
-      ]
+      "required": ["id", "firstName", "lastName", "email"]
     },
     "Teacher": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -37,37 +19,13 @@
       "type": "object",
       "description": "Represents a teacher user in the school management system.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Teacher entity."
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The first name of the teacher."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The last name of the teacher."
-        },
-        "email": {
-          "type": "string",
-          "description": "The email address of the teacher.",
-          "format": "email"
-        },
-        "subjectIds": {
-          "type": "array",
-          "description": "References to Subjects taught by this teacher. (Relationship: Teacher 1:N Subject)",
-          "items": {
-            "type": "string"
-          }
-        }
+        "id": { "type": "string", "description": "Unique identifier for the Teacher entity." },
+        "firstName": { "type": "string", "description": "The first name of the teacher." },
+        "lastName": { "type": "string", "description": "The last name of the teacher." },
+        "email": { "type": "string", "description": "The email address of the teacher.", "format": "email" },
+        "subjectIds": { "type": "array", "description": "References to Subjects taught by this teacher.", "items": { "type": "string" } }
       },
-      "required": [
-        "id",
-        "firstName",
-        "lastName",
-        "email"
-      ]
+      "required": ["id", "firstName", "lastName", "email"]
     },
     "Student": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -75,35 +33,13 @@
       "type": "object",
       "description": "Represents a student user in the school management system.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Student entity."
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The first name of the student."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The last name of the student."
-        },
-        "email": {
-          "type": "string",
-          "description": "The email address of the student.",
-          "format": "email"
-        },
-        "classId": {
-          "type": "string",
-          "description": "Reference to Class this student belongs to. (Relationship: Class 1:N Student)"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the Student entity." },
+        "firstName": { "type": "string", "description": "The first name of the student." },
+        "lastName": { "type": "string", "description": "The last name of the student." },
+        "email": { "type": "string", "description": "The email address of the student.", "format": "email" },
+        "classId": { "type": "string", "description": "Reference to Class this student belongs to." }
       },
-      "required": [
-        "id",
-        "firstName",
-        "lastName",
-        "email",
-        "classId"
-      ]
+      "required": ["id", "firstName", "lastName", "email", "classId"]
     },
     "Parent": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -111,527 +47,41 @@
       "type": "object",
       "description": "Represents a parent user in the school management system.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Parent entity."
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The first name of the parent."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The last name of the parent."
-        },
-        "email": {
-          "type": "string",
-          "description": "The email address of the parent.",
-          "format": "email"
-        },
-        "studentIds": {
-          "type": "array",
-          "description": "References to Students that are children of this parent. (Relationship: Parent 1:N Student)",
-          "items": {
-            "type": "string"
-          }
-        }
+        "id": { "type": "string", "description": "Unique identifier for the Parent entity." },
+        "firstName": { "type": "string", "description": "The first name of the parent." },
+        "lastName": { "type": "string", "description": "The last name of the parent." },
+        "email": { "type": "string", "description": "The email address of the parent.", "format": "email" },
+        "studentIds": { "type": "array", "description": "References to Students that are children of this parent.", "items": { "type": "string" } }
       },
-      "required": [
-        "id",
-        "firstName",
-        "lastName",
-        "email"
-      ]
+      "required": ["id", "firstName", "lastName", "email"]
     },
-    "Subject": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Subject",
-      "type": "object",
-      "description": "Represents a subject taught in the school.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Subject entity."
+    "UserApplication": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "UserApplication",
+        "type": "object",
+        "description": "Represents a user application for student or teacher roles awaiting admin approval.",
+        "properties": {
+            "id": { "type": "string", "description": "Unique identifier for the application." },
+            "firstName": { "type": "string", "description": "Applicant's first name." },
+            "lastName": { "type": "string", "description": "Applicant's last name." },
+            "email": { "type": "string", "description": "Applicant's email.", "format": "email" },
+            "role": { "type": "string", "enum": ["student", "teacher"], "description": "The role the user is applying for." },
+            "status": { "type": "string", "enum": ["pending", "approved", "rejected"], "description": "The current status of the application." },
+            "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of application submission." }
         },
-        "name": {
-          "type": "string",
-          "description": "The name of the subject."
-        },
-        "teacherId": {
-          "type": "string",
-          "description": "Reference to Teacher teaching the subject. (Relationship: Teacher 1:N Subject)"
-        },
-        "classIds": {
-          "type": "array",
-          "description": "References to Classes that learn this subject. (Relationship: Class N:N Subject)",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "teacherId"
-      ]
-    },
-    "Class": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Class",
-      "type": "object",
-      "description": "Represents a class in the school.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Class entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the class (e.g., '10A')."
-        },
-        "subjectIds": {
-          "type": "array",
-          "description": "References to Subjects taught in this class. (Relationship: Class N:N Subject)",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "id",
-        "name"
-      ]
-    },
-    "Attendance": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Attendance",
-      "type": "object",
-      "description": "Represents attendance records for students.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Attendance entity."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "Reference to Student whose attendance is recorded. (Relationship: Student 1:N Attendance)"
-        },
-        "date": {
-          "type": "string",
-          "description": "The date of the attendance record.",
-          "format": "date-time"
-        },
-        "isPresent": {
-          "type": "boolean",
-          "description": "Indicates whether the student was present or absent."
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "date",
-        "isPresent"
-      ]
-    },
-    "Grade": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Grade",
-      "type": "object",
-      "description": "Represents grades for students in specific subjects.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Grade entity."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "Reference to Student who received the grade. (Relationship: Student 1:N Grade)"
-        },
-        "subjectId": {
-          "type": "string",
-          "description": "Reference to Subject for which the grade was given. (Relationship: Subject 1:N Grade)"
-        },
-        "gradeValue": {
-          "type": "number",
-          "description": "The numerical value of the grade."
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "subjectId",
-        "gradeValue"
-      ]
-    },
-    "Homework": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Homework",
-      "type": "object",
-      "description": "Represents homework assignments for students.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Homework entity."
-        },
-        "subjectId": {
-          "type": "string",
-          "description": "Reference to Subject the homework belongs to. (Relationship: Subject 1:N Homework)"
-        },
-        "teacherId": {
-          "type": "string",
-          "description": "Reference to Teacher who assigned the homework. (Relationship: Teacher 1:N Homework)"
-        },
-        "title": {
-          "type": "string",
-          "description": "The title of the homework assignment."
-        },
-        "description": {
-          "type": "string",
-          "description": "A description of the homework assignment."
-        },
-        "dueDate": {
-          "type": "string",
-          "description": "The due date for the homework assignment.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "subjectId",
-        "teacherId",
-        "title",
-        "description",
-        "dueDate"
-      ]
-    },
-    "Announcement": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Announcement",
-      "type": "object",
-      "description": "Represents announcements made to classes or students.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Announcement entity."
-        },
-        "teacherId": {
-          "type": "string",
-          "description": "Reference to Teacher who made the announcement. (Relationship: Teacher 1:N Announcement)"
-        },
-        "classId": {
-          "type": "string",
-          "description": "Reference to Class the announcement is for. (Relationship: Class 1:N Announcement)"
-        },
-        "title": {
-          "type": "string",
-          "description": "The title of the announcement."
-        },
-        "content": {
-          "type": "string",
-          "description": "The content of the announcement."
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "The timestamp of when the announcement was made.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "teacherId",
-        "classId",
-        "title",
-        "content",
-        "timestamp"
-      ]
-    },
-    "LeaveApplication": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "LeaveApplication",
-      "type": "object",
-      "description": "Represents leave applications submitted by students.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the LeaveApplication entity."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "Reference to Student who submitted the leave application. (Relationship: Student 1:N LeaveApplication)"
-        },
-        "startDate": {
-          "type": "string",
-          "description": "The start date of the leave.",
-          "format": "date-time"
-        },
-        "endDate": {
-          "type": "string",
-          "description": "The end date of the leave.",
-          "format": "date-time"
-        },
-        "reason": {
-          "type": "string",
-          "description": "The reason for the leave application."
-        },
-        "status": {
-          "type": "string",
-          "description": "The status of the leave application (e.g., 'pending', 'approved', 'rejected')."
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "startDate",
-        "endDate",
-        "reason",
-        "status"
-      ]
-    },
-    "AttendanceSummary": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "AttendanceSummary",
-      "type": "object",
-      "description": "Represents summaries of attendance patterns for students.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the AttendanceSummary entity."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "Reference to Student the summary is about. (Relationship: Student 1:N AttendanceSummary)"
-        },
-        "summaryText": {
-          "type": "string",
-          "description": "The generated summary text explaining the likely reasons for the student's absences and offering suggestions."
-        },
-        "generationDate": {
-          "type": "string",
-          "description": "The date when the summary was generated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "summaryText",
-        "generationDate"
-      ]
+        "required": ["id", "firstName", "lastName", "email", "role", "status", "createdAt"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
     "structure": [
-      {
-        "path": "/admins/{adminId}",
-        "definition": {
-          "entityName": "Admin",
-          "schema": {
-            "$ref": "#/backend/entities/Admin"
-          },
-          "description": "Stores administrator user profiles. Path-based ownership: Only the admin user can manage their own profile.",
-          "params": [
-            {
-              "name": "adminId",
-              "description": "The unique identifier of the administrator."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/teachers/{teacherId}",
-        "definition": {
-          "entityName": "Teacher",
-          "schema": {
-            "$ref": "#/backend/entities/Teacher"
-          },
-          "description": "Stores teacher user profiles. Path-based ownership: Only the teacher can manage their own profile.",
-          "params": [
-            {
-              "name": "teacherId",
-              "description": "The unique identifier of the teacher."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/teachers/{teacherId}/homeworks/{homeworkId}",
-        "definition": {
-          "entityName": "Homework",
-          "schema": {
-            "$ref": "#/backend/entities/Homework"
-          },
-          "description": "Stores homework assignments created by a teacher.  Path-based ownership: Only the teacher can manage their own homework assignments.",
-          "params": [
-            {
-              "name": "teacherId",
-              "description": "The unique identifier of the teacher."
-            },
-            {
-              "name": "homeworkId",
-              "description": "The unique identifier of the homework assignment."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/teachers/{teacherId}/announcements/{announcementId}",
-        "definition": {
-          "entityName": "Announcement",
-          "schema": {
-            "$ref": "#/backend/entities/Announcement"
-          },
-          "description": "Stores announcements created by a teacher. Path-based ownership: Only the teacher can manage their own announcements.",
-          "params": [
-            {
-              "name": "teacherId",
-              "description": "The unique identifier of the teacher."
-            },
-            {
-              "name": "announcementId",
-              "description": "The unique identifier of the announcement."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/students/{studentId}",
-        "definition": {
-          "entityName": "Student",
-          "schema": {
-            "$ref": "#/backend/entities/Student"
-          },
-          "description": "Stores student user profiles. Path-based ownership: Only the student (or their parent) can manage their own profile.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique identifier of the student."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/students/{studentId}/leaveApplications/{leaveApplicationId}",
-        "definition": {
-          "entityName": "LeaveApplication",
-          "schema": {
-            "$ref": "#/backend/entities/LeaveApplication"
-          },
-          "description": "Stores leave applications submitted by a student. Path-based ownership: Only the student (or their parent) can manage their own leave applications.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique identifier of the student."
-            },
-            {
-              "name": "leaveApplicationId",
-              "description": "The unique identifier of the leave application."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/parents/{parentId}",
-        "definition": {
-          "entityName": "Parent",
-          "schema": {
-            "$ref": "#/backend/entities/Parent"
-          },
-          "description": "Stores parent user profiles. Path-based ownership: Only the parent can manage their own profile.",
-          "params": [
-            {
-              "name": "parentId",
-              "description": "The unique identifier of the parent."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/classes/{classId}",
-        "definition": {
-          "entityName": "Class",
-          "schema": {
-            "$ref": "#/backend/entities/Class"
-          },
-          "description": "Stores class information.  No specific ownership.",
-          "params": [
-            {
-              "name": "classId",
-              "description": "The unique identifier of the class."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/subjects/{subjectId}",
-        "definition": {
-          "entityName": "Subject",
-          "schema": {
-            "$ref": "#/backend/entities/Subject"
-          },
-          "description": "Stores subject information. No specific ownership.",
-          "params": [
-            {
-              "name": "subjectId",
-              "description": "The unique identifier of the subject."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/attendances/{attendanceId}",
-        "definition": {
-          "entityName": "Attendance",
-          "schema": {
-            "$ref": "#/backend/entities/Attendance"
-          },
-          "description": "Stores attendance records for students. Requires role-based access control.",
-          "params": [
-            {
-              "name": "attendanceId",
-              "description": "The unique identifier of the attendance record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/grades/{gradeId}",
-        "definition": {
-          "entityName": "Grade",
-          "schema": {
-            "$ref": "#/backend/entities/Grade"
-          },
-          "description": "Stores grades for students. Requires role-based access control.",
-          "params": [
-            {
-              "name": "gradeId",
-              "description": "The unique identifier of the grade."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/attendanceSummaries/{attendanceSummaryId}",
-        "definition": {
-          "entityName": "AttendanceSummary",
-          "schema": {
-            "$ref": "#/backend/entities/AttendanceSummary"
-          },
-          "description": "Stores attendance summaries. Requires role-based access control.",
-          "params": [
-            {
-              "name": "attendanceSummaryId",
-              "description": "The unique identifier of the attendance summary."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to support the EduCentral school management system, prioritizing security, scalability, and debuggability by adhering to the core design principles and strategy mandates.  Authorization Independence is achieved through denormalization where necessary, particularly for collaborative data. Structural Segregation ensures that collections contain documents with homogeneous security postures. Access Modeling uses consistent patterns like path-based ownership for private data and membership maps for collaborative access. Data Clarity and Predictability is maintained through explicit state modeling and predictable schema.\n\n**Admin Data**: Admins are managed in the `/admins/{adminId}` collection. This is a simple path-based ownership model, easily secured using `request.auth.uid == adminId`.\n\n**Teacher Data**: Teachers are managed in the `/teachers/{teacherId}` collection, similar to admins.  Teacher-owned data (Homework, Announcements) are stored in subcollections like `/teachers/{teacherId}/homeworks/{homeworkId}`. This allows path-based rules for teachers to manage their own content.\n\n**Student Data**:  Students are stored in the `/students/{studentId}` collection.  Student-owned data (LeaveApplications) are stored in subcollections: `/students/{studentId}/leaveApplications/{leaveApplicationId}`.  Attendance records are stored in a top-level `/attendances/{attendanceId}` collection to allow queries across all students and classes.\n\n**Parent Data**: Parents are stored in the `/parents/{parentId}` collection.\n\n**Class Data**: Classes are stored in the `/classes/{classId}` collection. This is a top-level collection as classes are not owned by individual users.\n\n**Subject Data**: Subjects are stored in the `/subjects/{subjectId}` collection.  Subjects are also not owned by individual users, hence the top-level collection.\n\n**AttendanceSummary Data**: Attendance summaries are stored in the `/attendanceSummaries/{attendanceSummaryId}`.  These are top-level summaries associated with students.\n\n**QAPs (Rules are not Filters):**\n*   The structural segregation (e.g., `/teachers/{teacherId}/homeworks/{homeworkId}`) enables secure list operations.  A teacher can securely list only their own homework.\n*   Attendance records are stored in a top-level collection to support administrative queries. Security rules will need to ensure that only authorized users can read/write attendance records based on role or class membership.\n\nThe absence of `get()` calls in security rules (Authorization Independence) is facilitated by the denormalized structure.  For instance, if access to a homework assignment needs to be restricted to students in a particular class, the `classId` could be denormalized into the homework document, eliminating the need to fetch the class document in the rules."
+      { "path": "/admins/{adminId}", "definition": { "schema": { "$ref": "#/entities/Admin" }, "description": "Stores administrator user profiles." } },
+      { "path": "/teachers/{teacherId}", "definition": { "schema": { "$ref": "#/entities/Teacher" }, "description": "Stores teacher user profiles." } },
+      { "path": "/students/{studentId}", "definition": { "schema": { "$ref": "#/entities/Student" }, "description": "Stores student user profiles." } },
+      { "path": "/parents/{parentId}", "definition": { "schema": { "$ref": "#/entities/Parent" }, "description": "Stores parent user profiles." } },
+      { "path": "/userApplications/{applicationId}", "definition": { "schema": { "$ref": "#/entities/UserApplication"}, "description": "Stores pending user applications for admin approval."}}
+    ]
   }
 }

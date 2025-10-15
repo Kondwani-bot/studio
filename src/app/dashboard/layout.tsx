@@ -13,6 +13,7 @@ import {
   Users,
   BookUser,
   Settings,
+  ShieldCheck,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -84,8 +85,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
-    // This should ideally not be reached if the useEffect redirect works,
-    // but it's a good fallback.
     return null;
   }
 
@@ -129,6 +128,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 </Link>
               </TooltipTrigger>
               <TooltipContent side="right">Teachers</TooltipContent>
+            </Tooltip>
+             <Tooltip>
+              <TooltipTrigger asChild>
+                <Link
+                  href="/dashboard/admin"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
+                >
+                  <ShieldCheck className="h-5 w-5" />
+                  <span className="sr-only">Admin</span>
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent side="right">Admin</TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -204,6 +215,13 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 >
                   <BookUser className="h-5 w-5" />
                   Teachers
+                </Link>
+                 <Link
+                  href="/dashboard/admin"
+                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+                >
+                  <ShieldCheck className="h-5 w-5" />
+                  Admin
                 </Link>
                 <Link
                   href="/dashboard/attendance"

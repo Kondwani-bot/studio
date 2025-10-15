@@ -47,13 +47,6 @@ import { Student } from '@/lib/types';
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { collection, doc } from 'firebase/firestore';
 
-function getAttendanceBadgeVariant(
-  attendance: number
-): 'default' | 'secondary' | 'destructive' {
-  if (attendance >= 95) return 'default';
-  if (attendance >= 80) return 'secondary';
-  return 'destructive';
-}
 
 export function StudentList() {
   const firestore = useFirestore();
@@ -70,11 +63,11 @@ export function StudentList() {
     e.preventDefault();
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const newStudent = {
-      name: formData.get('name') as string,
-      class: formData.get('class') as string,
-      attendance: Number(formData.get('attendance')),
-      grade: Number(formData.get('grade')),
+    const newStudent: Omit<Student, 'id'> = {
+      firstName: formData.get('firstName') as string,
+      lastName: formData.get('lastName') as string,
+      email: formData.get('email') as string,
+      classId: formData.get('classId') as string,
     };
 
     if (studentsCollection) {
@@ -90,10 +83,10 @@ export function StudentList() {
     const form = e.currentTarget;
     const formData = new FormData(form);
     const updatedData = {
-      name: formData.get('name') as string,
-      class: formData.get('class') as string,
-      attendance: Number(formData.get('attendance')),
-      grade: Number(formData.get('grade')),
+      firstName: formData.get('firstName') as string,
+      lastName: formData.get('lastName') as string,
+      email: formData.get('email') as string,
+      classId: formData.get('classId') as string,
     };
 
     const studentDocRef = doc(firestore, 'students', editingStudent.id);
@@ -110,17 +103,12 @@ export function StudentList() {
   const renderItem = (student: Student) => (
     <div className="flex justify-between items-center w-full">
       <div className="flex-1">
-        <div className="font-medium">{student.name}</div>
+        <div className="font-medium">{student.firstName} {student.lastName}</div>
         <div className="text-sm text-muted-foreground">
-          {student.class}
+          {student.email}
         </div>
       </div>
-      <div className="flex-1 text-center">
-        <Badge variant={getAttendanceBadgeVariant(student.attendance)}>
-          {student.attendance}% Attendance
-        </Badge>
-      </div>
-      <div className="flex-1 text-center">{student.grade}% Grade</div>
+      <div className="flex-1 text-center">{student.classId}</div>
       <div className="text-right">
         <div className="flex justify-end gap-2">
           <Dialog
@@ -158,48 +146,46 @@ export function StudentList() {
                 >
                   <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="name" className="text-right">
-                        Name
+                      <Label htmlFor="firstName" className="text-right">
+                        First Name
                       </Label>
                       <Input
-                        id="name"
-                        name="name"
-                        defaultValue={editingStudent.name}
+                        id="firstName"
+                        name="firstName"
+                        defaultValue={editingStudent.firstName}
+                        className="col-span-3"
+                      />
+                    </div>
+                     <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="lastName" className="text-right">
+                        Last Name
+                      </Label>
+                      <Input
+                        id="lastName"
+                        name="lastName"
+                        defaultValue={editingStudent.lastName}
                         className="col-span-3"
                       />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="class" className="text-right">
+                      <Label htmlFor="email" className="text-right">
+                        Email
+                      </Label>
+                      <Input
+                        id="email"
+                        name="email"
+                        defaultValue={editingStudent.email}
+                        className="col-span-3"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="classId" className="text-right">
                         Class
                       </Label>
                       <Input
-                        id="class"
-                        name="class"
-                        defaultValue={editingStudent.class}
-                        className="col-span-3"
-                      />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="attendance" className="text-right">
-                        Attendance
-                      </Label>
-                      <Input
-                        id="attendance"
-                        name="attendance"
-                        type="number"
-                        defaultValue={editingStudent.attendance}
-                        className="col-span-3"
-                      />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="grade" className="text-right">
-                        Grade
-                      </Label>
-                      <Input
-                        id="grade"
-                        name="grade"
-                        type="number"
-                        defaultValue={editingStudent.grade}
+                        id="classId"
+                        name="classId"
+                        defaultValue={editingStudent.classId}
                         className="col-span-3"
                       />
                     </div>
@@ -248,7 +234,7 @@ export function StudentList() {
         <div>
           <CardTitle>Students</CardTitle>
           <CardDescription>
-            A list of students in the current class.
+            A list of students in the school.
           </CardDescription>
         </div>
         <Dialog open={isNewStudentDialogOpen} onOpenChange={setIsNewStudentDialogOpen}>
@@ -265,37 +251,30 @@ export function StudentList() {
             <form onSubmit={handleAddStudent}>
               <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="new-name" className="text-right">
-                    Name
+                  <Label htmlFor="new-firstName" className="text-right">
+                    First Name
                   </Label>
-                  <Input id="new-name" name="name" className="col-span-3" required />
+                  <Input id="new-firstName" name="firstName" className="col-span-3" required />
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="new-lastName" className="text-right">
+                    Last Name
+                  </Label>
+                  <Input id="new-lastName" name="lastName" className="col-span-3" required />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="new-class" className="text-right">
+                  <Label htmlFor="new-email" className="text-right">
+                    Email
+                  </Label>
+                  <Input id="new-email" name="email" type="email" className="col-span-3" required />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="new-classId" className="text-right">
                     Class
                   </Label>
-                  <Input id="new-class" name="class" className="col-span-3" required />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="new-attendance" className="text-right">
-                    Attendance
-                  </Label>
                   <Input
-                    id="new-attendance"
-                    name="attendance"
-                    type="number"
-                    className="col-span-3"
-                    required
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="new-grade" className="text-right">
-                    Grade
-                  </Label>
-                  <Input
-                    id="new-grade"
-                    name="grade"
-                    type="number"
+                    id="new-classId"
+                    name="classId"
                     className="col-span-3"
                     required
                   />

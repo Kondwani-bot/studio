@@ -1,15 +1,16 @@
 export type Student = {
   id: string;
-  name: string;
-  class: string;
-  attendance: number;
-  grade: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  classId: string;
 };
 
 export type Teacher = {
   id: string;
-  name: string;
-  subject: string;
+  firstName: string;
+  lastName: string;
+  email: string;
 };
 
 export type Announcement = {
@@ -19,3 +20,13 @@ export type Announcement = {
   date: string;
   author: string;
 };
+
+export type UserApplication = {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    role: 'student' | 'teacher';
+    status: 'pending' | 'approved' | 'rejected';
+    createdAt: Date;
+}
