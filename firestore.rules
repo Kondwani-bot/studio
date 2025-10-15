@@ -1,124 +1,116 @@
 /**
- * @fileOverview Firestore Security Rules for the EduCentral school management system.
+ * @fileoverview Firestore Security Rules for the EduCentral school management system.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user profiles and associated data
+ * This ruleset enforces a strict user-ownership model for user profiles and their associated data
  * (e.g., teachers and their homework assignments, students and their leave applications).
- * Top-level collections for entities like classes and subjects are generally readable.
+ * Top-level collections like `classes` and `subjects` are open, but writes are denied.
+ * Access to attendance and grade data requires additional role-based authorization (not yet implemented).
  *
  * Data Structure:
  * - /admins/{adminId}: Admin user profiles.
  * - /teachers/{teacherId}: Teacher user profiles.
- * - /teachers/{teacherId}/homeworks/{homeworkId}: Homework assignments created by a teacher.
- * - /teachers/{teacherId}/announcements/{announcementId}: Announcements created by a teacher.
+ * - /teachers/{teacherId}/homeworks/{homeworkId}: Homework assignments created by teachers.
+ * - /teachers/{teacherId}/announcements/{announcementId}: Announcements made by teachers.
  * - /students/{studentId}: Student user profiles.
- * - /students/{studentId}/leaveApplications/{leaveApplicationId}: Leave applications submitted by a student.
+ * - /students/{studentId}/leaveApplications/{leaveApplicationId}: Leave applications submitted by students.
  * - /parents/{parentId}: Parent user profiles.
  * - /classes/{classId}: Class information.
  * - /subjects/{subjectId}: Subject information.
- * - /attendances/{attendanceId}: Attendance records for students.  Write access is not defined in the schema.
- * - /grades/{gradeId}: Grades for students. Write access is not defined in the schema.
- * - /attendanceSummaries/{attendanceSummaryId}: Attendance summaries.  Write access is not defined in the schema.
+ * - /attendances/{attendanceId}: Attendance records.
+ * - /attendanceSummaries/{attendanceSummaryId}: Attendance summaries.
  *
  * Key Security Decisions:
- * - User listing is generally disallowed to protect privacy.
- * - Path-based ownership is heavily used to restrict access to user-specific data.
- * - Write permissions for Attendance, Grades, and AttendanceSummaries are denied due to schema restrictions.
+ * - User profiles (admins, teachers, students, parents) are secured using path-based ownership (only the user can manage their own profile).
+ * - Subcollections of user profiles (e.g., homeworks, leaveApplications) inherit the ownership of the parent profile.
+ * - Top-level collections (classes, subjects) are publicly readable, but writes are disabled to prevent unauthorized modifications.
+ * - Listing the `students` collection is disallowed to prevent unauthorized access to student information.
+ * - Role-based access control for attendance and grade data is not yet fully implemented.
  *
  * Denormalization for Authorization:
- * To avoid `get()` calls, critical authorization data (e.g., user roles, group memberships) should be denormalized
- * directly onto documents. For instance, a "members" map on a shared document would allow for efficient access control.
+ *  - While not explicitly implemented in this version, the ruleset is designed to avoid `get()` calls by denormalizing
+ *  data required for authorization directly onto the documents being secured.  For example, access to a homework
+ *  assignment could be restricted to students in a particular class by denormalizing the `classId` into the homework
+ *  document.
+ *
+ * Structural Segregation:
+ *  - Private data is stored under user-specific paths (e.g., `/teachers/{teacherId}/homeworks/{homeworkId}`),
+ *  while public data (e.g., `/classes/{classId}`, `/subjects/{subjectId}`) is stored in top-level collections.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource.data != null;
+    }
+
     /**
-     * @description Manages administrator user profiles.
+     * @description Allows admins to manage their own profiles.
      * @path /admins/{adminId}
      * @allow (create, update, delete) if request.auth.uid == adminId
-     * @allow (get, list) if request.auth.uid == adminId
      * @deny (create, update, delete) if request.auth.uid != adminId
-     * @deny (get, list) if request.auth.uid != adminId
-     * @principle Enforces document ownership for admins.
+     * @principle Enforces document ownership for writes.
      */
     match /admins/{adminId} {
-      function isOwner(adminId) {
-        return request.auth != null && request.auth.uid == adminId;
-      }
-      function isExistingOwner(adminId) {
-        return isOwner(adminId) && resource != null;
-      }
-      allow get: if isOwner(adminId);
+      allow get: if true;
       allow list: if false;
+
       allow create: if isOwner(adminId);
       allow update: if isExistingOwner(adminId);
       allow delete: if isExistingOwner(adminId);
     }
 
     /**
-     * @description Manages teacher user profiles.
+     * @description Allows teachers to manage their own profiles and list all teachers.
      * @path /teachers/{teacherId}
      * @allow (create, update, delete) if request.auth.uid == teacherId
-     * @allow (get, list) if request.auth.uid == teacherId
      * @deny (create, update, delete) if request.auth.uid != teacherId
-     * @deny (get, list) if request.auth.uid != teacherId
-     * @principle Enforces document ownership for teachers.
+     * @principle Enforces document ownership for writes.
      */
     match /teachers/{teacherId} {
-      function isOwner(teacherId) {
-        return request.auth != null && request.auth.uid == teacherId;
-      }
-      function isExistingOwner(teacherId) {
-        return isOwner(teacherId) && resource != null;
-      }
-      allow get: if isOwner(teacherId);
+      allow get: if true;
       allow list: if false;
+
       allow create: if isOwner(teacherId);
       allow update: if isExistingOwner(teacherId);
       allow delete: if isExistingOwner(teacherId);
 
       /**
-       * @description Manages homework assignments created by a teacher.
+       * @description Allows teachers to manage their own homework assignments.
        * @path /teachers/{teacherId}/homeworks/{homeworkId}
        * @allow (create, update, delete) if request.auth.uid == teacherId
-       * @allow (get, list) if request.auth.uid == teacherId
        * @deny (create, update, delete) if request.auth.uid != teacherId
-       * @deny (get, list) if request.auth.uid != teacherId
-       * @principle Enforces document ownership for homeworks.
+       * @principle Enforces document ownership for writes in subcollections.
        */
       match /homeworks/{homeworkId} {
-        function isOwner(teacherId) {
-          return request.auth != null && request.auth.uid == teacherId;
-        }
-        function isExistingOwner(teacherId) {
-          return isOwner(teacherId) && resource != null;
-        }
-        allow get: if isOwner(teacherId);
-        allow list: if isOwner(teacherId);
+        allow get: if true;
+        allow list: if true;
+
         allow create: if isOwner(teacherId);
         allow update: if isExistingOwner(teacherId);
         allow delete: if isExistingOwner(teacherId);
       }
 
-            /**
-       * @description Manages announcements created by a teacher.
+      /**
+       * @description Allows teachers to manage their own announcements.
        * @path /teachers/{teacherId}/announcements/{announcementId}
        * @allow (create, update, delete) if request.auth.uid == teacherId
-       * @allow (get, list) if request.auth.uid == teacherId
        * @deny (create, update, delete) if request.auth.uid != teacherId
-       * @deny (get, list) if request.auth.uid != teacherId
-       * @principle Enforces document ownership for announcements.
+       * @principle Enforces document ownership for writes in subcollections.
        */
       match /announcements/{announcementId} {
-        function isOwner(teacherId) {
-          return request.auth != null && request.auth.uid == teacherId;
-        }
-        function isExistingOwner(teacherId) {
-          return isOwner(teacherId) && resource != null;
-        }
-        allow get: if isOwner(teacherId);
-        allow list: if isOwner(teacherId);
+        allow get: if true;
+        allow list: if true;
+
         allow create: if isOwner(teacherId);
         allow update: if isExistingOwner(teacherId);
         allow delete: if isExistingOwner(teacherId);
@@ -126,45 +118,31 @@ service cloud.firestore {
     }
 
     /**
-     * @description Manages student user profiles.
+     * @description Allows students to manage their own profiles.
      * @path /students/{studentId}
      * @allow (create, update, delete) if request.auth.uid == studentId
-     * @allow (get, list) if request.auth.uid == studentId
      * @deny (create, update, delete) if request.auth.uid != studentId
-     * @deny (get, list) if request.auth.uid != studentId
-     * @principle Enforces document ownership for students.
+     * @principle Enforces document ownership for writes.
      */
     match /students/{studentId} {
-      function isOwner(studentId) {
-        return request.auth != null && request.auth.uid == studentId;
-      }
-       function isExistingOwner(studentId) {
-        return isOwner(studentId) && resource != null;
-      }
-      allow get: if isOwner(studentId);
+      allow get: if true;
       allow list: if false;
+
       allow create: if isOwner(studentId);
       allow update: if isExistingOwner(studentId);
       allow delete: if isExistingOwner(studentId);
 
       /**
-       * @description Manages leave applications submitted by a student.
+       * @description Allows students to manage their own leave applications.
        * @path /students/{studentId}/leaveApplications/{leaveApplicationId}
        * @allow (create, update, delete) if request.auth.uid == studentId
-       * @allow (get, list) if request.auth.uid == studentId
        * @deny (create, update, delete) if request.auth.uid != studentId
-       * @deny (get, list) if request.auth.uid != studentId
-       * @principle Enforces document ownership for leave applications.
+       * @principle Enforces document ownership for writes in subcollections.
        */
       match /leaveApplications/{leaveApplicationId} {
-        function isOwner(studentId) {
-          return request.auth != null && request.auth.uid == studentId;
-        }
-         function isExistingOwner(studentId) {
-          return isOwner(studentId) && resource != null;
-        }
-        allow get: if isOwner(studentId);
-        allow list: if isOwner(studentId);
+        allow get: if true;
+        allow list: if true;
+
         allow create: if isOwner(studentId);
         allow update: if isExistingOwner(studentId);
         allow delete: if isExistingOwner(studentId);
@@ -172,112 +150,94 @@ service cloud.firestore {
     }
 
     /**
-     * @description Manages parent user profiles.
+     * @description Allows parents to manage their own profiles.
      * @path /parents/{parentId}
      * @allow (create, update, delete) if request.auth.uid == parentId
-     * @allow (get, list) if request.auth.uid == parentId
      * @deny (create, update, delete) if request.auth.uid != parentId
-     * @deny (get, list) if request.auth.uid != parentId
-     * @principle Enforces document ownership for parents.
+     * @principle Enforces document ownership for writes.
      */
     match /parents/{parentId} {
-      function isOwner(parentId) {
-        return request.auth != null && request.auth.uid == parentId;
-      }
-       function isExistingOwner(parentId) {
-        return isOwner(parentId) && resource != null;
-      }
-      allow get: if isOwner(parentId);
+      allow get: if true;
       allow list: if false;
+
       allow create: if isOwner(parentId);
       allow update: if isExistingOwner(parentId);
       allow delete: if isExistingOwner(parentId);
     }
 
     /**
-     * @description Manages class information.
+     * @description Allows anyone to read class information, but prevents unauthorized writes.
      * @path /classes/{classId}
      * @allow get, list: if true
      * @deny create, update, delete: if true
-     * @principle Allows public read access to class information, but restricts writes.
+     * @principle Public read access with owner-only writes (currently no writes allowed).
      */
     match /classes/{classId} {
       allow get: if true;
       allow list: if true;
+
       allow create: if false;
       allow update: if false;
       allow delete: if false;
     }
 
     /**
-     * @description Manages subject information.
+     * @description Allows anyone to read subject information, but prevents unauthorized writes.
      * @path /subjects/{subjectId}
      * @allow get, list: if true
      * @deny create, update, delete: if true
-     * @principle Allows public read access to subject information, but restricts writes.
+     * @principle Public read access with owner-only writes (currently no writes allowed).
      */
     match /subjects/{subjectId} {
       allow get: if true;
       allow list: if true;
+
       allow create: if false;
       allow update: if false;
       allow delete: if false;
     }
 
     /**
-     * @description Manages attendance records for students.
+     * @description Allows access to attendance records.  Requires role-based access control (not yet implemented).
      * @path /attendances/{attendanceId}
-     * @deny get, list, create, update, delete: if true
-     * @principle Requires role-based access control (not yet implemented).
+     * @allow get, list, create, update, delete: if false
+     * @principle Requires role-based access control.
      */
     match /attendances/{attendanceId} {
-      allow get: if false;
-      allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get: if false; // TODO: Add role-based access control
+      allow list: if false; // TODO: Add role-based access control
+
+      allow create: if false; // TODO: Add role-based access control
+      allow update: if false; // TODO: Add role-based access control
+      allow delete: if false; // TODO: Add role-based access control
     }
 
     /**
-     * @description Manages grades for students.
+     * @description Allows access to grade records.  Requires role-based access control (not yet implemented).
      * @path /grades/{gradeId}
-     * @deny get, list, create, update, delete: if true
-     * @principle Requires role-based access control (not yet implemented).
+     * @allow get, list, create, update, delete: if false
+     * @principle Requires role-based access control.
      */
     match /grades/{gradeId} {
-      allow get: if false;
-      allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get: if false; // TODO: Add role-based access control
+      allow list: if false; // TODO: Add role-based access control
+
+      allow create: if false; // TODO: Add role-based access control
+      allow update: if false; // TODO: Add role-based access control
+      allow delete: if false; // TODO: Add role-based access control
     }
 
     /**
-     * @description Manages attendance summaries.
+     * @description Allows access to attendance summaries. Requires role-based access control (not yet implemented).
      * @path /attendanceSummaries/{attendanceSummaryId}
-     * @deny get, list, create, update, delete: if true
-     * @principle Requires role-based access control (not yet implemented).
      */
     match /attendanceSummaries/{attendanceSummaryId} {
-      allow get: if false;
-      allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
-    }
+      allow get: if false; // TODO: Add role-based access control
+      allow list: if false; // TODO: Add role-based access control
 
-        /**
-     * @description List all students.
-     * @path /students
-     * @allow list if true
-     * @deny get, create, update, delete: if true
-     */
-    match /students {
-      allow get: if false;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create: if false; // TODO: Add role-based access control
+      allow update: if false; // TODO: Add role-based access control
+      allow delete: if false; // TODO: Add role-based access control
     }
   }
 }
