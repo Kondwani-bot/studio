@@ -6,6 +6,17 @@ export const students: Student[] = [
   { id: 'S003', name: 'Charlie Brown', class: '10B', attendance: 99, grade: 92 },
   { id: 'S004', name: 'Diana Miller', class: '10B', attendance: 75, grade: 68 },
   { id: 'S005', name: 'Ethan Davis', class: '11A', attendance: 91, grade: 85 },
+  { id: 'S006', name: 'Fiona Green', class: '11A', attendance: 95, grade: 89 },
+  { id: 'S007', name: 'George Harris', class: '11B', attendance: 88, grade: 81 },
+  { id: 'S008', name: 'Hannah Clark', class: '11B', attendance: 92, grade: 90 },
+  { id: 'S009', name: 'Ian Lewis', class: '12A', attendance: 97, grade: 94 },
+  { id: 'S010', name: 'Jane Walker', class: '12A', attendance: 85, grade: 78 },
+  { id: 'S011', name: 'Kevin Hall', class: '12B', attendance: 99, grade: 95 },
+  { id: 'S012', name: 'Laura Allen', class: '10C', attendance: 89, grade: 82 },
+  { id: 'S013', name: 'Mason Young', class: '10C', attendance: 93, grade: 87 },
+  { id: 'S014', name: 'Nina King', class: '11C', attendance: 80, grade: 75 },
+  { id: 'S015', name: 'Oscar Wright', class: '11C', attendance: 96, grade: 91 },
+  { id: 'S016', name: 'Penny Scott', class: '12C', attendance: 87, grade: 80 },
 ];
 
 export const teachers: Teacher[] = [
