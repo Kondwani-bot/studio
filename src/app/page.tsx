@@ -138,6 +138,10 @@ const authSchema = z.object({
 });
 
 function AuthForm({ isAdmin = false }) {
+  if (isAdmin) {
+    return <AuthCard type="login" isAdmin={true} />;
+  }
+
   const defaultTab = 'login';
   return (
     <Tabs defaultValue={defaultTab} className="w-full">
@@ -173,7 +177,7 @@ function AuthCard({
 
   const isLogin = type === 'login';
   const title = isAdmin
-    ? isLogin ? 'Admin Login' : 'Admin Sign Up'
+    ? 'Admin Login'
     : isLogin
       ? 'Login'
       : 'Sign Up';
