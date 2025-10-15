@@ -20,11 +20,21 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import ShapeBlur from '@/components/ui/shape-blur';
 
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
-      <div className="w-full max-w-md">
+    <main className="relative flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4 overflow-hidden">
+      <ShapeBlur
+        className="absolute inset-0 z-0"
+        variation={0}
+        shapeSize={0.5}
+        roundness={0.2}
+        borderSize={0.03}
+        circleSize={0.4}
+        circleEdge={0.8}
+      />
+      <div className="relative z-10 w-full max-w-md">
         <Tabs defaultValue="student" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="student">Student</TabsTrigger>

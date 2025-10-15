@@ -25,8 +25,8 @@
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 221 39% 26%;
-    --chart-1: 221 39% 26%;
-    --chart-2: 125 13% 42%;
+    --chart-1: hsl(var(--primary));
+    --chart-2: hsl(var(--accent));
     --chart-3: 221 30% 50%;
     --chart-4: 125 10% 60%;
     --chart-5: 221 20% 70%;
