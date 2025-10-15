@@ -138,21 +138,19 @@ const authSchema = z.object({
 });
 
 function AuthForm({ isAdmin = false }) {
-  const defaultTab = isAdmin ? 'login' : 'login';
+  const defaultTab = 'login';
   return (
     <Tabs defaultValue={defaultTab} className="w-full">
-      {!isAdmin && (
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="login">Login</TabsTrigger>
-          <TabsTrigger value="signup">Sign Up</TabsTrigger>
-        </TabsList>
-      )}
+      <TabsList className="grid w-full grid-cols-2">
+        <TabsTrigger value="login">Login</TabsTrigger>
+        <TabsTrigger value="signup">Sign Up</TabsTrigger>
+      </TabsList>
       <AnimatePresence mode="wait">
         <TabsContent value="login" key="login">
           <AuthCard type="login" isAdmin={isAdmin} />
         </TabsContent>
         <TabsContent value="signup" key="signup">
-          {!isAdmin && <AuthCard type="signup" />}
+          <AuthCard type="signup" isAdmin={isAdmin}/>
         </TabsContent>
       </AnimatePresence>
     </Tabs>
@@ -175,7 +173,7 @@ function AuthCard({
 
   const isLogin = type === 'login';
   const title = isAdmin
-    ? 'Admin Login'
+    ? isLogin ? 'Admin Login' : 'Admin Sign Up'
     : isLogin
       ? 'Login'
       : 'Sign Up';
