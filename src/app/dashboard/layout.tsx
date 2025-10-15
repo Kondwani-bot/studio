@@ -34,6 +34,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
+import { announcements } from '@/lib/data';
+import { Badge } from '@/components/ui/badge';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -178,14 +180,46 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </SheetContent>
           </Sheet>
           <h1 className="flex-1 text-xl font-semibold">Dashboard</h1>
-          <Button variant="outline" size="icon" className="relative h-8 w-8">
-            <Bell className="h-4 w-4" />
-            <span className="sr-only">Notifications</span>
-            <span className="absolute -top-1 -right-1 flex h-3 w-3">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75"></span>
-              <span className="relative inline-flex h-3 w-3 rounded-full bg-primary/90"></span>
-            </span>
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="relative h-8 w-8"
+              >
+                <Bell className="h-4 w-4" />
+                <span className="sr-only">Notifications</span>
+                {announcements.length > 0 && (
+                  <Badge className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full p-0">
+                    {announcements.length}
+                  </Badge>
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-80">
+              <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {announcements.length > 0 ? (
+                announcements.map((announcement) => (
+                  <DropdownMenuItem
+                    key={announcement.id}
+                    className="flex flex-col items-start gap-1"
+                  >
+                    <div className="font-medium">{announcement.title}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {announcement.content.substring(0, 50)}...
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {announcement.date}
+                    </div>
+                  </DropdownMenuItem>
+                ))
+              ) : (
+                <DropdownMenuItem>No new notifications</DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -233,3 +267,5 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+    
