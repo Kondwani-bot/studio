@@ -154,7 +154,7 @@ function AuthForm({ isAdmin = false }) {
           <AuthCard type="login" isAdmin={isAdmin} />
         </TabsContent>
         <TabsContent value="signup" key="signup">
-          <AuthCard type="signup" isAdmin={isAdmin}/>
+          <AuthCard type="signup" isAdmin={isAdmin} />
         </TabsContent>
       </AnimatePresence>
     </Tabs>
@@ -176,11 +176,7 @@ function AuthCard({
   });
 
   const isLogin = type === 'login';
-  const title = isAdmin
-    ? 'Admin Login'
-    : isLogin
-      ? 'Login'
-      : 'Sign Up';
+  const title = isAdmin ? 'Admin Login' : isLogin ? 'Login' : 'Sign Up';
   const description = isLogin
     ? 'Enter your credentials to access your dashboard.'
     : 'Create an account to get started.';
@@ -239,7 +235,7 @@ function AuthCard({
             <Button className="w-full" type="submit">
               {isLogin ? 'Login' : 'Sign Up'}
             </Button>
-            <GoogleSignInButton />
+            {!isAdmin && <GoogleSignInButton />}
           </CardFooter>
         </form>
       </Form>

@@ -38,6 +38,7 @@ import { announcements } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/lib/firebase/auth';
 import { signOutAction } from '@/app/actions';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -56,11 +57,30 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   };
 
   if (isLoading || !user) {
-    // You can show a loading spinner or a message here
-    // For now, we'll return null while loading or if user is not present
-    return null;
+    return (
+      <div className="flex min-h-screen w-full flex-col">
+        <header className="sticky top-0 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+          <Skeleton className="h-8 w-14" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-8 rounded-full" />
+          <Skeleton className="h-8 w-8 rounded-full" />
+        </header>
+        <main className="flex-1 p-4">
+          <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-4">
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
+            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+        </main>
+      </div>
+    );
   }
-  
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
