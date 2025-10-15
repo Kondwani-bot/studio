@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,9 +16,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
+import { Switch } from '@/components/ui/switch';
+
+const getRoleFromPath = (path: string) => {
+  if (path.startsWith('/dashboard/student')) return 'student';
+  if (path.startsWith('/dashboard/teacher')) return 'teacher';
+  if (path.startsWith('/dashboard/admin')) return 'admin';
+  return 'admin';
+};
+
 
 export default function SettingsPage() {
   const { toast } = useToast();
+  const pathname = usePathname();
+  const role = getRoleFromPath(pathname);
   const [avatar, setAvatar] = useState(PLACEHOLDER_AVATAR.imageUrl);
 
   const handleSaveChanges = (e: React.FormEvent<HTMLFormElement>) => {
@@ -40,8 +52,69 @@ export default function SettingsPage() {
     }
   };
 
+  if (role === 'student') {
+    return (
+        <div className="grid gap-6">
+            <h1 className="text-2xl font-semibold md:text-3xl">Settings</h1>
+            <Card>
+                <CardHeader>
+                <CardTitle>Security</CardTitle>
+                <CardDescription>
+                    Manage your password and account security.
+                </CardDescription>
+                </CardHeader>
+                <CardContent>
+                <form className="space-y-6" onSubmit={handleSaveChanges}>
+                    <div className="grid gap-2">
+                        <Label htmlFor="current-password">Current Password</Label>
+                        <Input id="current-password" type="password" />
+                    </div>
+                     <div className="grid gap-2">
+                        <Label htmlFor="new-password">New Password</Label>
+                        <Input id="new-password" type="password" />
+                    </div>
+                     <div className="grid gap-2">
+                        <Label htmlFor="confirm-password">Confirm New Password</Label>
+                        <Input id="confirm-password" type="password" />
+                    </div>
+                    <div className="flex justify-end">
+                    <Button type="submit">Change Password</Button>
+                    </div>
+                </form>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                <CardTitle>Notification Preferences</CardTitle>
+                <CardDescription>
+                    Choose how you want to be notified.
+                </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                   <div className="flex items-center justify-between rounded-lg border p-4">
+                        <div>
+                            <Label htmlFor="email-notifications">Email Notifications</Label>
+                            <p className="text-xs text-muted-foreground">Receive updates via email.</p>
+                        </div>
+                        <Switch id="email-notifications" defaultChecked />
+                   </div>
+                    <div className="flex items-center justify-between rounded-lg border p-4">
+                        <div>
+                            <Label htmlFor="push-notifications">Push Notifications</Label>
+                            <p className="text-xs text-muted-foreground">Receive alerts directly on your device.</p>
+                        </div>
+                        <Switch id="push-notifications" defaultChecked />
+                   </div>
+                </CardContent>
+            </Card>
+        </div>
+    );
+  }
+
   return (
     <div className="grid gap-6">
+      <h1 className="text-2xl font-semibold md:text-3xl">Settings</h1>
       <Card>
         <CardHeader>
           <CardTitle>Personal Information</CardTitle>
