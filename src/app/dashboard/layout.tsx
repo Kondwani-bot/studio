@@ -73,7 +73,6 @@ const studentNavItems = [
   { href: '/dashboard/student/academics', icon: BookOpen, label: 'Academics' },
   { href: '/dashboard/student/attendance', icon: ClipboardCheck, label: 'Attendance' },
   { href: '/dashboard/student/messages', icon: MessageSquare, label: 'Messages' },
-  { href: '/dashboard/student/payments', icon: CreditCard, label: 'Payments' },
 ];
 
 const teacherNavItems = [
