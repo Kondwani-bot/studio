@@ -1,4 +1,6 @@
 
+'use client';
+
 import {
   Card,
   CardContent,
@@ -15,87 +17,129 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { announcements } from '@/lib/data';
 import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Progress } from '@/components/ui/progress';
+import { BookOpen, Calendar, Check, MessageSquare, Upload } from 'lucide-react';
 
-const studentData = {
-  attendance: '98%',
-  results: [
-    { subject: 'Math', grade: 'A-' },
-    { subject: 'Science', grade: 'B+' },
-    { subject: 'English', grade: 'A' },
-    { subject: 'History', grade: 'B' },
-  ],
-  fees: {
-    status: 'Paid',
-    amount: '$5,000',
-    dueDate: 'N/A',
-  },
-};
+import { announcements, studentData, assignments } from '@/lib/data';
+import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
 
 export default function StudentDashboardPage() {
   return (
     <div className="grid gap-6">
-      <h1 className="text-2xl font-semibold">Student Dashboard</h1>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {/* Welcome Header */}
+      <div className="flex items-center gap-4">
+        <Avatar className="h-16 w-16">
+          <AvatarImage src={PLACEHOLDER_AVATAR.imageUrl} />
+          <AvatarFallback>SN</AvatarFallback>
+        </Avatar>
+        <div>
+          <h1 className="text-2xl font-bold">Welcome, {studentData.name}!</h1>
+          <p className="text-muted-foreground">
+            Here's your summary for today.
+          </p>
+        </div>
+      </div>
+
+      {/* Overview Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <CardHeader>
-            <CardTitle>Attendance</CardTitle>
-            <CardDescription>Your attendance rate this term.</CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Attendance</CardTitle>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-4xl font-bold">{studentData.attendance}</p>
+            <div className="text-2xl font-bold">{studentData.attendance}</div>
+            <p className="text-xs text-muted-foreground">This term</p>
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
-            <CardTitle>Fee Status</CardTitle>
-            <CardDescription>Your current fee payment status.</CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">
+              Upcoming Assignments
+            </CardTitle>
+            <BookOpen className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <Badge
-              variant={
-                studentData.fees.status === 'Paid' ? 'default' : 'destructive'
-              }
-            >
-              {studentData.fees.status}
-            </Badge>
-            <p className="text-muted-foreground mt-2">
-              Amount: {studentData.fees.amount}
+            <div className="text-2xl font-bold">{assignments.length}</div>
+            <p className="text-xs text-muted-foreground">Due this week</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">
+              Overall Grade
+            </CardTitle>
+            <Check className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">B+</div>
+            <p className="text-xs text-muted-foreground">
+              Slightly above average
             </p>
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
-            <CardTitle>Apply for Leave</CardTitle>
-            <CardDescription>Submit a leave application.</CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Messages</CardTitle>
+            <MessageSquare className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <Button>Submit Application</Button>
+            <div className="text-2xl font-bold">3 Unread</div>
+             <p className="text-xs text-muted-foreground">
+              From your teachers
+            </p>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Assignments Section */}
+        <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Results</CardTitle>
-            <CardDescription>Your grades for the latest term.</CardDescription>
+            <CardTitle>Assignments & Homework</CardTitle>
+            <CardDescription>
+              Submit your work before the deadline.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Subject</TableHead>
-                  <TableHead className="text-right">Grade</TableHead>
+                  <TableHead>Assignment</TableHead>
+                  <TableHead>Due Date</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {studentData.results.map((result) => (
-                  <TableRow key={result.subject}>
-                    <TableCell>{result.subject}</TableCell>
-                    <TableCell className="text-right font-medium">
-                      {result.grade}
+                {assignments.map((assignment) => (
+                  <TableRow key={assignment.id}>
+                    <TableCell>{assignment.subject}</TableCell>
+                    <TableCell className="font-medium">
+                      {assignment.title}
+                    </TableCell>
+                    <TableCell>{assignment.dueDate}</TableCell>
+                    <TableCell className="text-center">
+                      <Badge
+                        variant={
+                          assignment.status === 'Submitted'
+                            ? 'default'
+                            : 'secondary'
+                        }
+                      >
+                        {assignment.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {assignment.status !== 'Submitted' && (
+                        <Button variant="outline" size="sm">
+                          <Upload className="mr-2 h-4 w-4" />
+                          Submit
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -103,7 +147,39 @@ export default function StudentDashboardPage() {
             </Table>
           </CardContent>
         </Card>
+
+        {/* Results Section */}
         <Card>
+          <CardHeader>
+            <CardTitle>Recent Results</CardTitle>
+            <CardDescription>Your performance in the latest tests.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            {studentData.results.map((result) => (
+              <div key={result.subject} className="grid gap-1">
+                <div className="flex items-center justify-between">
+                  <p className="font-medium">{result.subject}</p>
+                  <p
+                    className={`font-semibold ${
+                      result.grade.startsWith('A')
+                        ? 'text-green-600'
+                        : result.grade.startsWith('B')
+                        ? 'text-yellow-600'
+                        : 'text-red-600'
+                    }`}
+                  >
+                    {result.grade}
+                  </p>
+                </div>
+                <Progress value={result.score} className="h-2" />
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+
+       {/* Announcements */}
+       <Card>
           <CardHeader>
             <CardTitle>Announcements</CardTitle>
             <CardDescription>
@@ -112,7 +188,7 @@ export default function StudentDashboardPage() {
           </CardHeader>
           <CardContent className="grid gap-4">
             {announcements.map((announcement) => (
-              <div key={announcement.id} className="grid gap-1">
+              <div key={announcement.id} className="grid gap-1 border-l-4 pl-4 border-primary">
                 <p className="font-semibold">{announcement.title}</p>
                 <p className="text-sm text-muted-foreground">
                   {announcement.content}
@@ -124,7 +200,6 @@ export default function StudentDashboardPage() {
             ))}
           </CardContent>
         </Card>
-      </div>
     </div>
   );
 }

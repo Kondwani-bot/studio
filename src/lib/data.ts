@@ -54,6 +54,30 @@ export const announcements: Announcement[] = [
   },
 ];
 
+export const studentData = {
+  name: 'Alex Doe',
+  attendance: '98%',
+  results: [
+    { subject: 'Math', grade: 'A-', score: 91 },
+    { subject: 'Science', grade: 'B+', score: 88 },
+    { subject: 'English', grade: 'A', score: 95 },
+    { subject: 'History', grade: 'B', score: 82 },
+  ],
+  fees: {
+    status: 'Paid',
+    amount: '$5,000',
+    dueDate: 'N/A',
+  },
+};
+
+export const assignments = [
+    { id: 'AS01', subject: 'Math', title: 'Algebra II Worksheet', dueDate: '2023-11-05', status: 'Pending' },
+    { id: 'AS02', subject: 'Science', title: 'Lab Report: Photosynthesis', dueDate: '2023-11-08', status: 'Submitted' },
+    { id: 'AS03', subject: 'English', title: 'Essay: The Great Gatsby', dueDate: '2023-11-10', status: 'Pending' },
+    { id: 'AS04', subject: 'History', title: 'Research Paper: The Roman Empire', dueDate: '2023-11-12', status: 'Pending' },
+];
+
+
 export const subjectPerformanceData = [
   { subject: 'Math', performance: 85 },
   { subject: 'Science', performance: 92 },
