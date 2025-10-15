@@ -73,6 +73,7 @@ const studentNavItems = [
   { href: '/dashboard/student/academics', icon: BookOpen, label: 'Academics' },
   { href: '/dashboard/student/attendance', icon: ClipboardCheck, label: 'Attendance' },
   { href: '/dashboard/student/messages', icon: MessageSquare, label: 'Messages' },
+  { href: '/dashboard/student/settings', icon: Settings, label: 'Settings'},
 ];
 
 const teacherNavItems = [
@@ -108,25 +109,31 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     router.push('/');
   };
 
+  const MainNav = (
+    <>
+      {navItems.map(item => (
+           <Tooltip key={item.href}>
+           <TooltipTrigger asChild>
+             <Link
+               href={item.href}
+               className={`flex h-9 w-9 items-center justify-center rounded-lg ${pathname === item.href ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'} transition-colors hover:text-foreground md:h-8 md:w-8`}
+             >
+               <item.icon className="h-5 w-5" />
+               <span className="sr-only">{item.label}</span>
+             </Link>
+           </TooltipTrigger>
+           <TooltipContent side="right">{item.label}</TooltipContent>
+         </Tooltip>
+      ))}
+    </>
+  );
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
         <nav className="flex flex-col items-center gap-4 px-2 sm:py-5">
           <TooltipProvider>
-            {navItems.map(item => (
-                 <Tooltip key={item.href}>
-                 <TooltipTrigger asChild>
-                   <Link
-                     href={item.href}
-                     className={`flex h-9 w-9 items-center justify-center rounded-lg ${pathname === item.href ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'} transition-colors hover:text-foreground md:h-8 md:w-8`}
-                   >
-                     <item.icon className="h-5 w-5" />
-                     <span className="sr-only">{item.label}</span>
-                   </Link>
-                 </TooltipTrigger>
-                 <TooltipContent side="right">{item.label}</TooltipContent>
-               </Tooltip>
-            ))}
+            {MainNav}
           </TooltipProvider>
         </nav>
         <nav className="mt-auto flex flex-col items-center gap-4 px-2 sm:py-5">
@@ -135,7 +142,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <TooltipTrigger asChild>
                 <Link
                   href="/dashboard/settings"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8 ${role === 'student' ? 'hidden' : ''}`}
                 >
                   <Settings className="h-5 w-5" />
                   <span className="sr-only">Settings</span>
@@ -172,7 +179,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                  ))}
                 <Link
                   href="/dashboard/settings"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+                  className={`flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground ${role === 'student' ? 'hidden' : ''}`}
                 >
                   <Settings className="h-5 w-5" />
                   Settings
@@ -242,7 +249,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <DropdownMenuLabel>{userRole} User</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link href="/dashboard/settings">Settings</Link>
+                <Link href={role === 'student' ? '/dashboard/student/settings' : '/dashboard/settings'}>Settings</Link>
               </DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
