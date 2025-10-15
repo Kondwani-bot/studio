@@ -44,24 +44,8 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
-    if (asChild) {
-      return (
-        <motion.div
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 400, damping: 17 }}
-          className="inline-block"
-        >
-          <Slot
-            className={cn(buttonVariants({ variant, size, className }))}
-            ref={ref}
-            {...props}
-          />
-        </motion.div>
-      )
-    }
+    const Comp = asChild ? motion.div : motion.button;
 
-    const Comp = motion.button;
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
@@ -70,7 +54,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         whileTap={{ scale: 0.95 }}
         transition={{ type: "spring", stiffness: 400, damping: 17 }}
         {...props}
-      />
+      >
+        {asChild ? <Slot {...props} /> : props.children}
+      </Comp>
     )
   }
 )
