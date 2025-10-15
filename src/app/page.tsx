@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 
 import {
   Card,
@@ -25,7 +25,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Hyperspeed from '@/components/ui/hyperspeed';
-import { signInAction, signUpAction } from './actions';
 import { useToast } from '@/hooks/use-toast';
 import {
   Form,
@@ -171,6 +170,7 @@ function AuthCard({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
   const form = useForm<z.infer<typeof authSchema>>({
     resolver: zodResolver(authSchema),
     defaultValues: { email: '', password: '' },
@@ -183,15 +183,27 @@ function AuthCard({
     : 'Create an account to get started.';
 
   const onSubmit = async (values: z.infer<typeof authSchema>) => {
-    const action = isLogin ? signInAction : signUpAction;
-    const result = await action(values);
-    if (result.success) {
-      router.push('/dashboard');
-    } else {
+    if (!auth) {
       toast({
         variant: 'destructive',
+        title: 'Authentication Error',
+        description: 'Firebase service is not available.',
+      });
+      return;
+    }
+    
+    try {
+      if (isLogin) {
+        await signInWithEmailAndPassword(auth, values.email, values.password);
+      } else {
+        await createUserWithEmailAndPassword(auth, values.email, values.password);
+      }
+      router.push('/dashboard');
+    } catch (error: any) {
+       toast({
+        variant: 'destructive',
         title: `Authentication Failed`,
-        description: result.error,
+        description: error.message,
       });
     }
   };
