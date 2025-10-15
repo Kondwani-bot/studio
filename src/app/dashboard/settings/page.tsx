@@ -112,6 +112,14 @@ export default function SettingsPage() {
               <Label htmlFor="school-location">Location</Label>
               <Input id="school-location" defaultValue="Springfield, USA" />
             </div>
+            <div className="grid gap-2">
+              <Label htmlFor="school-number">School Number</Label>
+              <Input
+                id="school-number"
+                type="tel"
+                defaultValue="+1 (555) 123-4567"
+              />
+            </div>
             <div className="flex justify-end">
               <Button type="submit">Save Changes</Button>
             </div>
