@@ -25,17 +25,17 @@ import Hyperspeed from '@/components/ui/hyperspeed';
 export default function HomePage() {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center p-4 overflow-hidden">
-      <div className="absolute inset-0 z-0 opacity-50" style={{ maskImage: 'radial-gradient(ellipse at center, white 20%, transparent 70%)' }}>
+      <div className="absolute inset-0 z-0" style={{ maskImage: 'radial-gradient(ellipse at center, white 20%, transparent 70%)' }}>
         <Hyperspeed
           effectOptions={{
             colors: {
               roadColor: 0x080808,
               islandColor: 0x0a0a0a,
               background: 0x000000,
-              shoulderLines: 0x293b5f,
-              brokenLines: 0x293b5f,
-              leftCars: [0x5f7a61, 0x4a6a51, 0x3e5a45],
-              rightCars: [0x293b5f, 0x1f2d4a, 0x1a253f],
+              shoulderLines: 0x1a253f,
+              brokenLines: 0x1a253f,
+              leftCars: [0x3e5a45, 0x4a6a51, 0x5f7a61],
+              rightCars: [0x1a253f, 0x1f2d4a, 0x293b5f],
               sticks: 0x5f7a61,
             },
           }}
