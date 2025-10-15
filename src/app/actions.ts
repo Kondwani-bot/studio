@@ -116,16 +116,3 @@ export async function signOutAction(): Promise<void> {
     await auth.signOut();
   }
 }
-
-export async function signInWithGoogleAction(): Promise<AuthFormState> {
-  if (!auth || !googleProvider) {
-    return { error: 'Auth service is not available.', success: false };
-  }
-
-  try {
-    await signInWithPopup(auth, googleProvider);
-    return { error: null, success: true };
-  } catch (e: any) {
-    return { error: e.message, success: false };
-  }
-}

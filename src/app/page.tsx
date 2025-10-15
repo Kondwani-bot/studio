@@ -22,18 +22,22 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Hyperspeed from '@/components/ui/hyperspeed';
-import { signInWithGoogleAction } from './actions';
 import { useRouter } from 'next/navigation';
+import { signInWithPopup } from 'firebase/auth';
+import { auth, googleProvider } from '@/lib/firebase/config';
 
 function GoogleSignInButton() {
   const router = useRouter();
   const handleGoogleSignIn = async () => {
-    const result = await signInWithGoogleAction();
-    if (result.success) {
+    if (!auth || !googleProvider) {
+      console.error('Firebase auth or googleProvider is not initialized.');
+      return;
+    }
+    try {
+      await signInWithPopup(auth, googleProvider);
       router.push('/dashboard');
-    } else {
-      // Handle error, maybe show a toast
-      console.error(result.error);
+    } catch (error) {
+      console.error('Google Sign-In Error:', error);
     }
   };
 
