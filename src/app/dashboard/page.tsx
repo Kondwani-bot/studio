@@ -1,3 +1,6 @@
+
+'use client';
+
 import {
   Card,
   CardContent,
@@ -8,13 +11,31 @@ import {
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { AnalyticsCharts } from '@/components/dashboard/analytics-charts';
+import { useRouter } from 'next/navigation';
+import { signOutAction } from '@/app/actions';
+import { useAuth } from '@/lib/firebase/auth';
 
 export default function DashboardPage() {
+  const { user } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOutAction();
+    router.push('/');
+  };
+  
+  if (!user) {
+    if (typeof window !== 'undefined') {
+      router.push('/');
+    }
+    return null;
+  }
+
   return (
     <>
       <div className="flex justify-end">
-        <Button asChild variant="outline">
-          <Link href="/">Logout</Link>
+        <Button onClick={handleLogout} variant="outline">
+          Logout
         </Button>
       </div>
       <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-4">

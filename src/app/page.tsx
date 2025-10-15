@@ -239,16 +239,9 @@ function AdminLoginForm() {
         </div>
       </CardContent>
       <CardFooter className="flex flex-col gap-4">
-        <Button className="w-full">Login</Button>
-        <p className="text-xs text-muted-foreground text-center">
-          Proceed to the{' '}
-          <Link
-            href="/dashboard"
-            className="underline underline-offset-2 text-primary"
-          >
-            Dashboard
-          </Link>
-        </p>
+        <Button className="w-full" asChild>
+          <Link href="/dashboard">Login</Link>
+        </Button>
       </CardFooter>
     </Card>
   );

@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   ClipboardCheck,
@@ -36,9 +36,28 @@ import {
 import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
 import { announcements } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
+import { useAuth } from '@/lib/firebase/auth';
+import { signOutAction } from '@/app/actions';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { user } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOutAction();
+    router.push('/');
+  };
+
+  if (!user) {
+    // You can show a loading spinner or a message here
+    // For now, we'll redirect to the login page if not authenticated
+    if (typeof window !== 'undefined') {
+       router.push('/');
+    }
+    return null;
+  }
+  
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
@@ -229,25 +248,23 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               >
                 <Avatar className="h-8 w-8">
                   <AvatarImage
-                    src={PLACEHOLDER_AVATAR.imageUrl}
+                    src={user.photoURL ?? PLACEHOLDER_AVATAR.imageUrl}
                     alt="User"
                     data-ai-hint={PLACEHOLDER_AVATAR.imageHint}
                   />
-                  <AvatarFallback>U</AvatarFallback>
+                  <AvatarFallback>{user.email?.[0].toUpperCase() ?? 'U'}</AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>{user.displayName ?? user.email}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link href="/dashboard/settings">Settings</Link>
               </DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/">Logout</Link>
-              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
@@ -267,5 +284,3 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     </div>
   );
 }
-
-    
