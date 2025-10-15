@@ -14,20 +14,24 @@ import { AnalyticsCharts } from '@/components/dashboard/analytics-charts';
 import { useRouter } from 'next/navigation';
 import { signOutAction } from '@/app/actions';
 import { useAuth } from '@/lib/firebase/auth';
+import { useEffect } from 'react';
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.push('/');
+    }
+  }, [user, isLoading, router]);
 
   const handleLogout = async () => {
     await signOutAction();
     router.push('/');
   };
   
-  if (!user) {
-    if (typeof window !== 'undefined') {
-      router.push('/');
-    }
+  if (isLoading || !user) {
     return null;
   }
 

@@ -1,7 +1,7 @@
 
 'use client';
 
-import type { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -41,20 +41,23 @@ import { signOutAction } from '@/app/actions';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.push('/');
+    }
+  }, [user, isLoading, router]);
 
   const handleLogout = async () => {
     await signOutAction();
     router.push('/');
   };
 
-  if (!user) {
+  if (isLoading || !user) {
     // You can show a loading spinner or a message here
-    // For now, we'll redirect to the login page if not authenticated
-    if (typeof window !== 'undefined') {
-       router.push('/');
-    }
+    // For now, we'll return null while loading or if user is not present
     return null;
   }
   
