@@ -16,6 +16,10 @@ import {
   ShieldCheck,
   GraduationCap,
   Briefcase,
+  User,
+  BookOpen,
+  CreditCard,
+  MessageSquare,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -47,11 +51,55 @@ import { announcements } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 
+const getRoleFromPath = (path: string) => {
+  if (path.startsWith('/dashboard/student')) return 'student';
+  if (path.startsWith('/dashboard/teacher')) return 'teacher';
+  if (path.startsWith('/dashboard/admin')) return 'admin';
+  return 'admin'; // Default to admin for the main dashboard page
+};
+
+const adminNavItems = [
+  { href: '/dashboard', icon: Home, label: 'Dashboard' },
+  { href: '/dashboard/students', icon: Users, label: 'Students' },
+  { href: '/dashboard/teachers', icon: BookUser, label: 'Teachers' },
+  { href: '/dashboard/admin', icon: ShieldCheck, label: 'Admin' },
+  { href: '/dashboard/attendance', icon: ClipboardCheck, label: 'Attendance' },
+  { href: '/dashboard/analytics', icon: LineChart, label: 'Analytics' },
+];
+
+const studentNavItems = [
+  { href: '/dashboard/student', icon: Home, label: 'Dashboard' },
+  { href: '/dashboard/student/profile', icon: User, label: 'Profile' },
+  { href: '/dashboard/student/academics', icon: BookOpen, label: 'Academics' },
+  { href: '/dashboard/student/attendance', icon: ClipboardCheck, label: 'Attendance' },
+  { href: '/dashboard/student/messages', icon: MessageSquare, label: 'Messages' },
+  { href: '/dashboard/student/payments', icon: CreditCard, label: 'Payments' },
+];
+
+const teacherNavItems = [
+    { href: '/dashboard/teacher', icon: Home, label: 'Dashboard' },
+    { href: '/dashboard/teacher/classes', icon: Briefcase, label: 'Classes' },
+    { href: '/dashboard/teacher/students', icon: Users, label: 'Students' },
+    { href: '/dashboard/teacher/gradebook', icon: BookOpen, label: 'Gradebook' },
+];
+
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { toast } = useToast();
+  const role = getRoleFromPath(pathname);
+  
+  let navItems = adminNavItems;
+  let userRole = 'Admin';
+  if (role === 'student') {
+    navItems = studentNavItems;
+    userRole = 'Student';
+  } else if (role === 'teacher') {
+    navItems = teacherNavItems;
+    userRole = 'Teacher';
+  }
+
 
   const handleLogout = async () => {
     toast({
@@ -61,108 +109,25 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     router.push('/');
   };
 
-
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
         <nav className="flex flex-col items-center gap-4 px-2 sm:py-5">
           <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href="/dashboard"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
-                >
-                  <Home className="h-5 w-5" />
-                  <span className="sr-only">Dashboard</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">Dashboard</TooltipContent>
-            </Tooltip>
-             <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href="/dashboard/student"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
-                >
-                  <GraduationCap className="h-5 w-5" />
-                  <span className="sr-only">Student</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">Student</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href="/dashboard/teacher"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
-                >
-                  <Briefcase className="h-5 w-5" />
-                  <span className="sr-only">Teacher</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">Teacher</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href="/dashboard/students"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
-                >
-                  <Users className="h-5 w-5" />
-                  <span className="sr-only">Students</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">Students</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href="/dashboard/teachers"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
-                >
-                  <BookUser className="h-5 w-5" />
-                  <span className="sr-only">Teachers</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">Teachers</TooltipContent>
-            </Tooltip>
-             <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href="/dashboard/admin"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
-                >
-                  <ShieldCheck className="h-5 w-5" />
-                  <span className="sr-only">Admin</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">Admin</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href="/dashboard/attendance"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
-                >
-                  <ClipboardCheck className="h-5 w-5" />
-                  <span className="sr-only">Attendance</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">Attendance</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href="/dashboard/analytics"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
-                >
-                  <LineChart className="h-5 w-5" />
-                  <span className="sr-only">Analytics</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">Analytics</TooltipContent>
-            </Tooltip>
+            {navItems.map(item => (
+                 <Tooltip key={item.href}>
+                 <TooltipTrigger asChild>
+                   <Link
+                     href={item.href}
+                     className={`flex h-9 w-9 items-center justify-center rounded-lg ${pathname === item.href ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'} transition-colors hover:text-foreground md:h-8 md:w-8`}
+                   >
+                     <item.icon className="h-5 w-5" />
+                     <span className="sr-only">{item.label}</span>
+                   </Link>
+                 </TooltipTrigger>
+                 <TooltipContent side="right">{item.label}</TooltipContent>
+               </Tooltip>
+            ))}
           </TooltipProvider>
         </nav>
         <nav className="mt-auto flex flex-col items-center gap-4 px-2 sm:py-5">
@@ -196,62 +161,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <SheetTitle>Menu</SheetTitle>
               </SheetHeader>
               <nav className="grid gap-6 text-lg font-medium mt-4">
-                <Link
-                  href="/dashboard"
-                  className="flex items-center gap-4 px-2.5 text-foreground"
-                >
-                  <Home className="h-5 w-5" />
-                  Dashboard
-                </Link>
-                <Link
-                  href="/dashboard/student"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                >
-                  <GraduationCap className="h-5 w-5" />
-                  Student
-                </Link>
-                <Link
-                  href="/dashboard/teacher"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                >
-                  <Briefcase className="h-5 w-5" />
-                  Teacher
-                </Link>
-                <Link
-                  href="/dashboard/students"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                >
-                  <Users className="h-5 w-5" />
-                  Students
-                </Link>
-                <Link
-                  href="/dashboard/teachers"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                >
-                  <BookUser className="h-5 w-5" />
-                  Teachers
-                </Link>
-                 <Link
-                  href="/dashboard/admin"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                >
-                  <ShieldCheck className="h-5 w-5" />
-                  Admin
-                </Link>
-                <Link
-                  href="/dashboard/attendance"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                >
-                  <ClipboardCheck className="h-5 w-5" />
-                  Attendance
-                </Link>
-                <Link
-                  href="/dashboard/analytics"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                >
-                  <LineChart className="h-5 w-5" />
-                  Analytics
-                </Link>
+                 {navItems.map(item => (
+                     <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`flex items-center gap-4 px-2.5 ${pathname === item.href ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    >
+                        <item.icon className="h-5 w-5" />
+                        {item.label}
+                    </Link>
+                 ))}
                 <Link
                   href="/dashboard/settings"
                   className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
@@ -321,7 +240,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Admin User</DropdownMenuLabel>
+              <DropdownMenuLabel>{userRole} User</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link href="/dashboard/settings">Settings</Link>
