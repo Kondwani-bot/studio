@@ -49,3 +49,5 @@ export const attendanceTrendData = [
   { month: 'May', attendance: 91 },
   { month: 'Jun', attendance: 85 },
 ];
+
+export { type Student, type Teacher };
