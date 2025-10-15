@@ -4,9 +4,15 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  // This object will be populated by the backend.
-  // DO NOT EDIT
+  apiKey: "AIzaSyAvMTQ5Y7bZvQ7I6ZPWsC8MWDCVIK0te8I",
+  authDomain: "school-1-database.firebaseapp.com",
+  projectId: "school-1-database",
+  storageBucket: "school-1-database.appspot.com",
+  messagingSenderId: "846539216341",
+  appId: "1:846539216341:web:23b2bf33fdacd2a5bf595c",
+  measurementId: "G-MS1VRPPTGX"
 };
+
 
 function initializeServices() {
   const isConfigured = Object.values(firebaseConfig).every(
