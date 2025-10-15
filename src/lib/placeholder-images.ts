@@ -7,4 +7,8 @@ export type ImagePlaceholder = {
   imageHint: string;
 };
 
-export const PlaceHolderImages: ImagePlaceholder[] = data.placeholderImages;
+export const placeholderImages: ImagePlaceholder[] = data.placeholderImages;
+
+export const PLACEHOLDER_AVATAR = placeholderImages.find(
+  (img) => img.id === 'user-avatar'
+)!;
