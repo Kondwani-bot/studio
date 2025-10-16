@@ -4,6 +4,7 @@
 import { motion } from 'framer-motion';
 import { ArrowDown, GraduationCap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import StarBorder from '../ui/star-border';
 
 export default function HeroSection({ onGetStartedClick }: { onGetStartedClick: () => void }) {
   return (
@@ -43,10 +44,12 @@ export default function HeroSection({ onGetStartedClick }: { onGetStartedClick: 
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.6 }}
         >
-          <Button size="lg" onClick={onGetStartedClick}>
-            Get Started
-            <ArrowDown className="ml-2 h-5 w-5" />
-          </Button>
+          <StarBorder>
+            <Button size="lg" onClick={onGetStartedClick}>
+              Get Started
+              <ArrowDown className="ml-2 h-5 w-5" />
+            </Button>
+          </StarBorder>
         </motion.div>
       </div>
     </section>
