@@ -81,6 +81,7 @@ const teacherNavItems = [
     { href: '/dashboard/teacher/classes', icon: Briefcase, label: 'Classes' },
     { href: '/dashboard/teacher/students', icon: Users, label: 'Students' },
     { href: '/dashboard/teacher/gradebook', icon: BookOpen, label: 'Gradebook' },
+    { href: '/dashboard/teacher/messages', icon: MessageSquare, label: 'Messages' },
 ];
 
 

@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MessageSquare, Search } from 'lucide-react';
 import { initialStudents } from '@/lib/data';
+import Link from 'next/link';
 
 export default function TeacherStudentsPage() {
   return (
@@ -51,9 +52,11 @@ export default function TeacherStudentsPage() {
                 <TableCell>{student.classId}</TableCell>
                 <TableCell className="hidden sm:table-cell">{student.email}</TableCell>
                 <TableCell className="text-right">
-                  <Button variant="outline" size="sm">
-                    <MessageSquare className="mr-0 h-4 w-4 sm:mr-2" />
-                    <span className="hidden sm:inline">Message</span>
+                  <Button asChild variant="outline" size="sm">
+                    <Link href="/dashboard/teacher/messages">
+                      <MessageSquare className="mr-0 h-4 w-4 sm:mr-2" />
+                      <span className="hidden sm:inline">Message</span>
+                    </Link>
                   </Button>
                 </TableCell>
               </TableRow>
@@ -64,4 +67,3 @@ export default function TeacherStudentsPage() {
     </Card>
   );
 }
-
