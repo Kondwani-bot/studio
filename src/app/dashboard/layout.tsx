@@ -52,6 +52,18 @@ import { adminNotifications, teacherNotifications, studentNotifications } from '
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Announcement } from '@/lib/types';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  AlertDialogCancel,
+  AlertDialogFooter
+} from '@/components/ui/alert-dialog';
+
 
 const getRoleFromPath = (path: string) => {
   if (path === '/dashboard/student' || path.startsWith('/dashboard/student/'))
@@ -87,6 +99,7 @@ const teacherNavItems = [
     { href: '/dashboard/teacher/assignments', icon: ClipboardList, label: 'Assignments' },
     { href: '/dashboard/teacher/gradebook', icon: BookOpen, label: 'Gradebook' },
     { href: '/dashboard/teacher/messages', icon: MessageSquare, label: 'Messages' },
+    { href: '/dashboard/teacher/settings', icon: Settings, label: 'Settings' },
 ];
 
 
@@ -154,7 +167,22 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
         <nav className="flex flex-col items-center gap-4 px-2 sm:py-5">
           <TooltipProvider>
-            {MainNav}
+            {navItems.map(item => (
+              !item.href.includes('settings') && (
+                 <Tooltip key={item.href}>
+                 <TooltipTrigger asChild>
+                   <Link
+                     href={item.href}
+                     className={`flex h-9 w-9 items-center justify-center rounded-lg ${pathname === item.href ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'} transition-colors hover:text-foreground md:h-8 md:w-8`}
+                   >
+                     <item.icon className="h-5 w-5" />
+                     <span className="sr-only">{item.label}</span>
+                   </Link>
+                 </TooltipTrigger>
+                 <TooltipContent side="right">{item.label}</TooltipContent>
+               </Tooltip>
+              )
+            ))}
           </TooltipProvider>
         </nav>
         <nav className="mt-auto flex flex-col items-center gap-4 px-2 sm:py-5">
@@ -251,34 +279,51 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="overflow-hidden rounded-full"
-              >
-                <Avatar className="h-8 w-8">
-                  <AvatarImage
-                    src={PLACEHOLDER_AVATAR.imageUrl}
-                    alt="User"
-                    data-ai-hint={PLACEHOLDER_AVATAR.imageHint}
-                  />
-                  <AvatarFallback>A</AvatarFallback>
-                </Avatar>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{userRole} User</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href={settingsPath}>Settings</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem>Support</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <AlertDialog>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="overflow-hidden rounded-full"
+                >
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage
+                      src={PLACEHOLDER_AVATAR.imageUrl}
+                      alt="User"
+                      data-ai-hint={PLACEHOLDER_AVATAR.imageHint}
+                    />
+                    <AvatarFallback>A</AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>{userRole} User</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href={settingsPath}>Settings</Link>
+                </DropdownMenuItem>
+                <AlertDialogTrigger asChild>
+                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Support</DropdownMenuItem>
+                </AlertDialogTrigger>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <AlertDialogTitle>Support Information</AlertDialogTitle>
+                <AlertDialogDescription>
+                    For any issues or inquiries, please contact your school's administration. You can typically reach them at{' '}
+                    <a href="mailto:admin@educentral.school" className="underline">admin@educentral.school</a>.
+                </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                <AlertDialogCancel>Close</AlertDialogCancel>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </header>
         <AnimatePresence mode="wait">
           <motion.main
