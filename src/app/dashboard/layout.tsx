@@ -192,13 +192,15 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                         {item.label}
                     </Link>
                  ))}
-                <Link
-                  href={settingsPath}
-                  className={`flex items-center gap-4 px-2.5 ${pathname.includes('/settings') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-                >
-                  <Settings className="h-5 w-5" />
-                  Settings
-                </Link>
+                 {role === 'admin' && (
+                    <Link
+                    href={settingsPath}
+                    className={`flex items-center gap-4 px-2.5 ${pathname.includes('/settings') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    >
+                    <Settings className="h-5 w-5" />
+                    Settings
+                    </Link>
+                 )}
               </nav>
             </SheetContent>
           </Sheet>
