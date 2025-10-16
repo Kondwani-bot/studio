@@ -1,4 +1,6 @@
 
+'use client';
+
 import {
   Card,
   CardContent,
@@ -16,25 +18,72 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { initialStudents } from '@/lib/data';
-
-const teacherData = {
-  classes: [
-    { id: '10A', subject: 'Math', students: 15 },
-    { id: '11B', subject: 'Math', students: 18 },
-  ],
-};
+import {
+  initialTeacherClasses,
+  initialStudents,
+  initialAssignments,
+} from '@/lib/data';
+import { Briefcase, Users, ClipboardList } from 'lucide-react';
+import Link from 'next/link';
 
 export default function TeacherDashboardPage() {
+  const totalStudents = initialTeacherClasses.reduce(
+    (acc, c) => acc + c.students.length,
+    0
+  );
+  const totalAssignments = initialAssignments.length;
+
   return (
     <div className="grid gap-6">
       <h1 className="text-2xl font-semibold md:text-3xl">Teacher Dashboard</h1>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total Students
+            </CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalStudents}</div>
+            <p className="text-xs text-muted-foreground">In all your classes</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">
+              Assigned Classes
+            </CardTitle>
+            <Briefcase className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {initialTeacherClasses.length}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Across all subjects
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">
+              Open Assignments
+            </CardTitle>
+            <ClipboardList className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalAssignments}</div>
+            <p className="text-xs text-muted-foreground">Awaiting submissions</p>
+          </CardContent>
+        </Card>
+      </div>
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Assigned Classes</CardTitle>
             <CardDescription>
-              Classes you are responsible for.
+              An overview of the classes you are teaching.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -47,15 +96,20 @@ export default function TeacherDashboardPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {teacherData.classes.map((c) => (
+                {initialTeacherClasses.map((c) => (
                   <TableRow key={c.id}>
                     <TableCell className="font-medium">{c.id}</TableCell>
                     <TableCell>{c.subject}</TableCell>
-                    <TableCell className="text-right">{c.students}</TableCell>
+                    <TableCell className="text-right">
+                      {c.students.length}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
+            <Button asChild variant="outline" className="mt-4 w-full">
+                <Link href="/dashboard/teacher/classes">Manage Classes</Link>
+            </Button>
           </CardContent>
         </Card>
         <Card>
@@ -71,43 +125,6 @@ export default function TeacherDashboardPage() {
           </CardContent>
         </Card>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Gradebook</CardTitle>
-          <CardDescription>
-            View and upload grades for your students.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Student Name</TableHead>
-                <TableHead className="hidden sm:table-cell">Class</TableHead>
-                <TableHead className="hidden md:table-cell">Current Grade</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {initialStudents.slice(0, 3).map((student) => (
-                <TableRow key={student.id}>
-                  <TableCell>
-                    {student.firstName} {student.lastName}
-                     <div className="text-muted-foreground text-xs sm:hidden">{student.classId} | A-</div>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">{student.classId}</TableCell>
-                  <TableCell className="hidden md:table-cell">A-</TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="outline" size="sm">
-                      Update Grade
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
     </div>
   );
 }
