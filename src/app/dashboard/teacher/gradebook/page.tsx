@@ -29,48 +29,106 @@ import {
 import { initialStudents } from '@/lib/data';
 import { Student } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { FilePen, Plus, Settings, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
-// Mock grades data
-const initialGrades: { [studentId: string]: { [assignment: string]: string } } = {
-  S001: { assignment1: 'A', assignment2: 'B+', midterm: 'A-' },
-  S002: { assignment1: 'B', assignment2: 'B', midterm: 'B' },
-  S003: { assignment1: 'C+', assignment2: 'B-', midterm: 'C' },
-  S004: { assignment1: 'A-', assignment2: 'A', midterm: 'A' },
-  S005: { assignment1: 'B+', assignment2: 'C+', midterm: 'B-' },
+// Mock grades and assessments data
+const initialAssessments = [
+  { id: 'as1', title: 'Assignment 1', category: 'Homework', maxMarks: 20 },
+  { id: 'as2', title: 'Quiz 1', category: 'Quiz', maxMarks: 15 },
+  { id: 'mid', title: 'Midterm Exam', category: 'Exam', maxMarks: 100 },
+];
+
+const initialGrades: { [studentId: string]: { [assessmentId: string]: string } } = {
+  S001: { as1: '18', as2: '14', mid: '88' },
+  S002: { as1: '15', as2: '12', mid: '75' },
+  S003: { as1: '12', as2: '10', mid: '65' },
+  S004: { as1: '19', as2: '15', mid: '92' },
+  S005: { as1: '16', as2: '11', mid: '78' },
 };
 
-const assignments = ['assignment1', 'assignment2', 'midterm'];
 const classes = ['10A', '10B', '11A'];
+
+type Assessment = typeof initialAssessments[0];
 
 export default function TeacherGradebookPage() {
   const { toast } = useToast();
   const [selectedClass, setSelectedClass] = useState('10A');
+  const [assessments, setAssessments] = useState<Assessment[]>(initialAssessments);
   const [grades, setGrades] = useState(initialGrades);
+  const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
+  const [editingAssessment, setEditingAssessment] = useState<Assessment | null>(null);
 
   const studentsInClass = initialStudents.filter(
     (s) => s.classId === selectedClass
   );
 
-  const handleGradeChange = (
-    studentId: string,
-    assignment: string,
-    grade: string
-  ) => {
+  const handleGradeChange = (studentId: string, assessmentId: string, grade: string) => {
     setGrades((prev) => ({
       ...prev,
       [studentId]: {
         ...prev[studentId],
-        [assignment]: grade,
+        [assessmentId]: grade,
       },
     }));
   };
 
   const handleSaveChanges = () => {
     toast({
-        title: 'Grades Saved',
-        description: 'All changes to the gradebook have been saved.',
-    })
-  }
+      title: 'Grades Saved',
+      description: 'All changes to the gradebook have been saved.',
+    });
+  };
+
+  const handleSaveAssessment = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const newAssessment = {
+      id: editingAssessment?.id || `as${Date.now()}`,
+      title: formData.get('title') as string,
+      category: formData.get('category') as string,
+      maxMarks: Number(formData.get('maxMarks')),
+    };
+
+    if (editingAssessment) {
+      setAssessments(assessments.map(a => a.id === editingAssessment.id ? newAssessment : a));
+      toast({ title: 'Assessment Updated' });
+    } else {
+      setAssessments([...assessments, newAssessment]);
+      toast({ title: 'Assessment Added' });
+    }
+    setEditingAssessment(null);
+  };
+
+  const handleDeleteAssessment = (assessmentId: string) => {
+    setAssessments(assessments.filter(a => a.id !== assessmentId));
+    // Also remove grades associated with this assessment
+    const newGrades = { ...grades };
+    Object.keys(newGrades).forEach(studentId => {
+      delete newGrades[studentId][assessmentId];
+    });
+    setGrades(newGrades);
+    toast({ title: 'Assessment Deleted', variant: 'destructive' });
+  };
 
   return (
     <Card>
@@ -78,22 +136,92 @@ export default function TeacherGradebookPage() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <CardTitle>Gradebook</CardTitle>
-            <CardDescription>
-              Manage grades for your students.
-            </CardDescription>
+            <CardDescription>Manage grades for your students.</CardDescription>
           </div>
-          <Select value={selectedClass} onValueChange={setSelectedClass}>
-            <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Select a class" />
-            </SelectTrigger>
-            <SelectContent>
-              {classes.map((c) => (
-                <SelectItem key={c} value={c}>
-                  Class {c}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex w-full sm:w-auto gap-2">
+            <Select value={selectedClass} onValueChange={setSelectedClass}>
+              <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder="Select a class" />
+              </SelectTrigger>
+              <SelectContent>
+                {classes.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    Class {c}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Dialog open={isManageDialogOpen} onOpenChange={setIsManageDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline">
+                  <Settings className="h-4 w-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Manage Assessments</span>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Manage Assessments</DialogTitle>
+                </DialogHeader>
+                <div className="py-4">
+                  <form className="grid grid-cols-4 gap-4 items-end mb-6 border-b pb-6" onSubmit={(e) => { handleSaveAssessment(e); (e.target as HTMLFormElement).reset(); }}>
+                    <div className="grid gap-2 col-span-4 sm:col-span-2">
+                      <Label htmlFor="title">Title</Label>
+                      <Input id="title" name="title" placeholder="e.g., Quiz 1" defaultValue={editingAssessment?.title} required/>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="category">Category</Label>
+                      <Select name="category" defaultValue={editingAssessment?.category || 'Homework'}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Homework">Homework</SelectItem>
+                          <SelectItem value="Quiz">Quiz</SelectItem>
+                          <SelectItem value="Test">Test</SelectItem>
+                          <SelectItem value="Exam">Exam</SelectItem>
+                          <SelectItem value="Project">Project</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                     <div className="grid gap-2">
+                      <Label htmlFor="maxMarks">Max Marks</Label>
+                      <Input id="maxMarks" name="maxMarks" type="number" defaultValue={editingAssessment?.maxMarks || 100} required />
+                    </div>
+                    <div className="col-span-4 flex justify-end">
+                      <Button type="submit">{editingAssessment ? 'Update Assessment' : 'Add Assessment'}</Button>
+                       {editingAssessment && <Button variant="ghost" onClick={() => setEditingAssessment(null)} type="button">Cancel</Button>}
+                    </div>
+                  </form>
+                  <h3 className="font-medium mb-4">Current Assessments</h3>
+                   <div className="space-y-2 max-h-64 overflow-y-auto pr-2">
+                      {assessments.map(ass => (
+                        <div key={ass.id} className="flex justify-between items-center p-2 rounded-lg bg-muted/50">
+                            <div>
+                                <p className="font-medium">{ass.title}</p>
+                                <p className="text-sm text-muted-foreground">{ass.category} ({ass.maxMarks} marks)</p>
+                            </div>
+                            <div className="flex gap-2">
+                                <Button variant="ghost" size="icon" onClick={() => setEditingAssessment(ass)}><FilePen className="h-4 w-4" /></Button>
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader><AlertDialogTitle>Are you sure?</AlertDialogTitle></AlertDialogHeader>
+                                    <AlertDialogDescription>This will permanently delete the "{ass.title}" assessment and all associated grades.</AlertDialogDescription>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction onClick={() => handleDeleteAssessment(ass.id)}>Delete</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+                            </div>
+                        </div>
+                      ))}
+                   </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
       </CardHeader>
       <CardContent>
@@ -101,9 +229,14 @@ export default function TeacherGradebookPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Student</TableHead>
-                {assignments.map((ass) => (
-                  <TableHead key={ass} className="capitalize text-center">{ass.replace('assignment', 'Assignment ')}</TableHead>
+                <TableHead className="min-w-[150px]">Student</TableHead>
+                {assessments.map((ass) => (
+                  <TableHead key={ass.id} className="text-center min-w-[120px]">
+                    {ass.title}
+                    <span className="font-normal text-muted-foreground block text-xs">
+                      ( / {ass.maxMarks})
+                    </span>
+                  </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -113,13 +246,13 @@ export default function TeacherGradebookPage() {
                   <TableCell className="font-medium whitespace-nowrap">
                     {student.firstName} {student.lastName}
                   </TableCell>
-                  {assignments.map((ass) => (
-                    <TableCell key={ass} className="min-w-[100px] text-center">
+                  {assessments.map((ass) => (
+                    <TableCell key={ass.id} className="text-center">
                       <Input
                         className="w-20 mx-auto text-center"
-                        value={grades[student.id]?.[ass] || ''}
+                        value={grades[student.id]?.[ass.id] || ''}
                         onChange={(e) =>
-                          handleGradeChange(student.id, ass, e.target.value)
+                          handleGradeChange(student.id, ass.id, e.target.value)
                         }
                       />
                     </TableCell>
