@@ -20,6 +20,7 @@ import {
   BookOpen,
   CreditCard,
   MessageSquare,
+  ClipboardList,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -80,6 +81,7 @@ const teacherNavItems = [
     { href: '/dashboard/teacher', icon: Home, label: 'Dashboard' },
     { href: '/dashboard/teacher/classes', icon: Briefcase, label: 'Classes' },
     { href: '/dashboard/teacher/students', icon: Users, label: 'Students' },
+    { href: '/dashboard/teacher/assignments', icon: ClipboardList, label: 'Assignments' },
     { href: '/dashboard/teacher/gradebook', icon: BookOpen, label: 'Gradebook' },
     { href: '/dashboard/teacher/messages', icon: MessageSquare, label: 'Messages' },
 ];
