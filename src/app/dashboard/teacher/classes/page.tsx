@@ -35,34 +35,26 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { initialStudents } from '@/lib/data';
+import { initialStudents, initialTeacherClasses as data } from '@/lib/data';
 import { Student } from '@/lib/types';
-import { Plus, Trash2 } from 'lucide-react';
+import { FilePen, Plus, Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
-const initialTeacherClasses = [
-  {
-    id: '10A',
-    subject: 'Mathematics',
-    schedule: 'Mon, Wed, Fri (10:00 AM - 11:00 AM)',
-    students: initialStudents.filter((s) => s.classId === '10A'),
-  },
-  {
-    id: '11B',
-    subject: 'Mathematics',
-    schedule: 'Tue, Thu (1:00 PM - 2:30 PM)',
-    students: initialStudents.filter(
-      (s) => s.classId === '10B' || s.classId === '11A'
-    ),
-  },
-];
+type TeacherClass = typeof data[0];
 
 export default function TeacherClassesPage() {
   const { toast } = useToast();
-  const [teacherClasses, setTeacherClasses] = useState(initialTeacherClasses);
+  const [teacherClasses, setTeacherClasses] = useState(data);
   const [allStudents] = useState<Student[]>(initialStudents);
+
   const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
+  const [currentClassForStudentAdd, setCurrentClassForStudentAdd] = useState<string | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState('');
+  
+  const [isClassModalOpen, setIsClassModalOpen] = useState(false);
+  const [editingClass, setEditingClass] = useState<TeacherClass | null>(null);
 
   const handleRemoveStudent = (classId: string, studentId: string) => {
     setTeacherClasses((prevClasses) =>
@@ -83,17 +75,16 @@ export default function TeacherClassesPage() {
     });
   };
 
-  const handleAddStudent = (classId: string) => {
-    if (!selectedStudentId) {
-        toast({ title: 'Error', description: 'Please select a student to add.', variant: 'destructive' });
+  const handleAddStudent = () => {
+    if (!selectedStudentId || !currentClassForStudentAdd) {
+        toast({ title: 'Error', description: 'Please select a student and class.', variant: 'destructive' });
         return;
     }
     const studentToAdd = allStudents.find(s => s.id === selectedStudentId);
 
     if (studentToAdd) {
         setTeacherClasses(prevClasses => prevClasses.map(c => {
-            if (c.id === classId) {
-                // Check if student is already in the class
+            if (c.id === currentClassForStudentAdd) {
                 if (c.students.some(s => s.id === studentToAdd.id)) {
                     toast({ title: 'Student Already in Class', description: `${studentToAdd.firstName} is already in this class.`});
                     return c;
@@ -106,6 +97,7 @@ export default function TeacherClassesPage() {
     }
     setSelectedStudentId('');
     setIsAddStudentDialogOpen(false);
+    setCurrentClassForStudentAdd(null);
   };
   
   const getAvailableStudentsForClass = (classId: string) => {
@@ -115,99 +107,180 @@ export default function TeacherClassesPage() {
     return allStudents.filter(s => !studentIdsInClass.includes(s.id));
   }
 
+  const handleSaveClass = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const classData = {
+      id: formData.get('id') as string,
+      subject: formData.get('subject') as string,
+      schedule: formData.get('schedule') as string,
+    };
+
+    if (!classData.id || !classData.subject || !classData.schedule) {
+      toast({ title: 'Error', description: 'Please fill out all fields.', variant: 'destructive'});
+      return;
+    }
+
+    if (editingClass) {
+      setTeacherClasses(teacherClasses.map(c => c.id === editingClass.id ? { ...c, ...classData } : c));
+      toast({ title: 'Class Updated' });
+    } else {
+      if (teacherClasses.some(c => c.id === classData.id)) {
+        toast({ title: 'Error', description: `Class with ID ${classData.id} already exists.`, variant: 'destructive' });
+        return;
+      }
+      setTeacherClasses([...teacherClasses, { ...classData, students: [] }]);
+      toast({ title: 'Class Added' });
+    }
+
+    setEditingClass(null);
+    setIsClassModalOpen(false);
+  }
+
   return (
     <div className="grid gap-6">
-      <h1 className="text-2xl font-semibold md:text-3xl">My Classes</h1>
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-semibold md:text-3xl">My Classes</h1>
+        <Dialog open={isClassModalOpen} onOpenChange={(isOpen) => {
+            setIsClassModalOpen(isOpen);
+            if (!isOpen) setEditingClass(null);
+        }}>
+            <DialogTrigger asChild>
+                <Button size="sm" className="gap-1">
+                    <Plus className="h-4 w-4" />
+                    Add New Class
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{editingClass ? 'Edit Class' : 'Add New Class'}</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleSaveClass}>
+                    <div className="grid gap-4 py-4">
+                        <div className="grid gap-2">
+                            <Label htmlFor="id">Class Name/ID</Label>
+                            <Input id="id" name="id" defaultValue={editingClass?.id} placeholder="e.g., 10A" required readOnly={!!editingClass}/>
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="subject">Subject</Label>
+                            <Input id="subject" name="subject" defaultValue={editingClass?.subject} placeholder="e.g., Mathematics" required />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="schedule">Schedule</Label>
+                            <Input id="schedule" name="schedule" defaultValue={editingClass?.schedule} placeholder="e.g., Mon, Wed (10:00 AM)" required />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button type="submit">{editingClass ? 'Save Changes' : 'Add Class'}</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+      </div>
+
       {teacherClasses.map((c) => (
         <Card key={c.id}>
-          <CardHeader className="flex flex-row justify-between items-start">
+          <CardHeader className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
             <div>
-              <CardTitle className="flex justify-between items-center">
-                <span>Class: {c.id}</span>
-              </CardTitle>
+              <CardTitle>Class: {c.id}</CardTitle>
               <CardDescription>{c.schedule}</CardDescription>
             </div>
-             <Dialog open={isAddStudentDialogOpen} onOpenChange={setIsAddStudentDialogOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="gap-1">
-                  <Plus className="h-4 w-4" />
-                  Add Student
+             <div className="flex gap-2 w-full sm:w-auto">
+                <Button variant="outline" size="sm" className="gap-1 w-full sm:w-auto" onClick={() => { setEditingClass(c); setIsClassModalOpen(true); }}>
+                    <FilePen className="h-4 w-4" /> Edit Class
                 </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Add Student to Class {c.id}</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <Select onValueChange={setSelectedStudentId}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a student" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {getAvailableStudentsForClass(c.id).map(student => (
-                        <SelectItem key={student.id} value={student.id}>
-                          {student.firstName} {student.lastName} ({student.id})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <DialogFooter>
-                  <Button onClick={() => handleAddStudent(c.id)}>Add to Class</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+                <Dialog open={isAddStudentDialogOpen && currentClassForStudentAdd === c.id} onOpenChange={(isOpen) => {
+                    setIsAddStudentDialogOpen(isOpen);
+                    if (!isOpen) setCurrentClassForStudentAdd(null);
+                }}>
+                <DialogTrigger asChild>
+                    <Button size="sm" className="gap-1 w-full sm:w-auto" onClick={() => setCurrentClassForStudentAdd(c.id)}>
+                    <Plus className="h-4 w-4" /> Add Student
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                    <DialogTitle>Add Student to Class {c.id}</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                    <Select onValueChange={setSelectedStudentId} defaultValue={selectedStudentId}>
+                        <SelectTrigger>
+                        <SelectValue placeholder="Select a student" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        {getAvailableStudentsForClass(c.id).map(student => (
+                            <SelectItem key={student.id} value={student.id}>
+                            {student.firstName} {student.lastName} ({student.id})
+                            </SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                    </div>
+                    <DialogFooter>
+                    <Button onClick={handleAddStudent}>Add to Class</Button>
+                    </DialogFooter>
+                </DialogContent>
+                </Dialog>
+            </div>
           </CardHeader>
           <CardContent>
              <div className="flex justify-between items-center mb-2">
                 <Badge variant="secondary">{c.subject}</Badge>
             </div>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Student ID</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="hidden sm:table-cell">Email</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {c.students.map((student) => (
-                  <TableRow key={student.id}>
-                    <TableCell>{student.id}</TableCell>
-                    <TableCell className="font-medium">
-                      {student.firstName} {student.lastName}
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell">
-                      {student.email}
-                    </TableCell>
-                    <TableCell className="text-right">
-                       <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                           <Button variant="ghost" size="icon">
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This will remove {student.firstName} {student.lastName} from this class. This action cannot be undone.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleRemoveStudent(c.id, student.id)} className="bg-destructive hover:bg-destructive/90">
-                              Remove
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </TableCell>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Student ID</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead className="hidden sm:table-cell">Email</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {c.students.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-center text-muted-foreground">No students in this class yet.</TableCell>
+                    </TableRow>
+                  ) : (
+                    c.students.map((student) => (
+                      <TableRow key={student.id}>
+                        <TableCell>{student.id}</TableCell>
+                        <TableCell className="font-medium">
+                          {student.firstName} {student.lastName}
+                        </TableCell>
+                        <TableCell className="hidden sm:table-cell">
+                          {student.email}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This will remove {student.firstName} {student.lastName} from this class. This action cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleRemoveStudent(c.id, student.id)} className="bg-destructive hover:bg-destructive/90">
+                                  Remove
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
           </CardContent>
         </Card>
       ))}
