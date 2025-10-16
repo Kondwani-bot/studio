@@ -52,10 +52,10 @@ export default function TeacherStudentsPage() {
                 <TableCell>{student.classId}</TableCell>
                 <TableCell className="hidden sm:table-cell">{student.email}</TableCell>
                 <TableCell className="text-right">
-                  <Button asChild variant="outline" size="sm">
+                  <Button asChild variant="outline" size="sm" className="group">
                     <Link href="/dashboard/teacher/messages">
-                      <MessageSquare className="mr-0 h-4 w-4 sm:mr-2" />
-                      <span className="hidden sm:inline">Message</span>
+                      <MessageSquare className="h-4 w-4 transition-all sm:mr-0 group-hover:sm:mr-2" />
+                      <span className="hidden sm:group-hover:inline">Message</span>
                     </Link>
                   </Button>
                 </TableCell>
