@@ -67,35 +67,48 @@ export default function TeacherAssignmentsPage() {
   const handleCreateAssignment = (e: React.FormEvent) => {
     e.preventDefault();
     toast({
-      title: 'Assignment Created',
-      description: 'The new assignment has been posted for the students.',
+      title: 'Task Created',
+      description: 'The new task has been posted for the students.',
     });
   };
 
   return (
     <div className="grid gap-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-semibold md:text-3xl">Assignments</h1>
+        <h1 className="text-2xl font-semibold md:text-3xl">Tasks & Assignments</h1>
         <Dialog>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-1">
               <Plus className="h-4 w-4" />
-              Create Assignment
+              Create Task
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className="sm:max-w-md">
             <form onSubmit={handleCreateAssignment}>
               <DialogHeader>
-                <DialogTitle>Create New Assignment</DialogTitle>
+                <DialogTitle>Create New Task</DialogTitle>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
                   <Label htmlFor="title">Title</Label>
                   <Input id="title" placeholder="e.g., Algebra Chapter 5 Problems" />
                 </div>
+                 <div className="grid gap-2">
+                  <Label htmlFor="type">Type</Label>
+                  <Select>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="assignment">Assignment</SelectItem>
+                      <SelectItem value="homework">Homework</SelectItem>
+                      <SelectItem value="task">Task</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div className="grid gap-2">
                   <Label htmlFor="instructions">Instructions</Label>
-                  <Textarea id="instructions" placeholder="Enter assignment instructions here..." />
+                  <Textarea id="instructions" placeholder="Enter instructions here..." />
                 </div>
                  <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
@@ -150,7 +163,7 @@ export default function TeacherAssignmentsPage() {
               </div>
               <DialogFooter>
                 <DialogClose asChild>
-                    <Button type="submit">Create Assignment</Button>
+                    <Button type="submit">Create Task</Button>
                 </DialogClose>
               </DialogFooter>
             </form>
