@@ -1,11 +1,13 @@
 
 'use client';
 
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import { ArrowDown } from 'lucide-react';
 
 import {
   Card,
@@ -23,7 +25,6 @@ import {
 } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import Hyperspeed from '@/components/ui/hyperspeed';
 import { useToast } from '@/hooks/use-toast';
 import {
   Form,
@@ -33,6 +34,11 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import HeroSection from '@/components/landing/hero';
+import FeaturesSection from '@/components/landing/features';
+import HowItWorksSection from '@/components/landing/how-it-works';
+import AboutSection from '@/components/landing/about';
+import Footer from '@/components/landing/footer';
 
 function GoogleSignInButton() {
   const router = useRouter();
@@ -69,45 +75,60 @@ function GoogleSignInButton() {
 }
 
 export default function HomePage() {
+   const authSectionRef = useRef<HTMLDivElement>(null);
+
+  const scrollToAuth = () => {
+    authSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+  
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center p-4 overflow-hidden">
-      <div className="absolute inset-0 z-0">
-        <Hyperspeed
-          effectOptions={{
-            colors: {
-              roadColor: 0x080808,
-              islandColor: 0x0a0a0a,
-              background: 0x000000,
-              shoulderLines: 0x1a253f,
-              brokenLines: 0x1a253f,
-              leftCars: [0x3e5a45, 0x4a6a51, 0x5f7a61],
-              rightCars: [0x1a253f, 0x1f2d4a, 0x293b5f],
-              sticks: 0x5f7a61,
-            },
-          }}
-        />
-      </div>
-      <div className="relative z-10 w-full max-w-md">
-        <Tabs defaultValue="student" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="student">Student</TabsTrigger>
-            <TabsTrigger value="teacher">Teacher</TabsTrigger>
-            <TabsTrigger value="admin">Admin</TabsTrigger>
-          </TabsList>
-          <AnimatePresence mode="wait">
-            <TabsContent key="student" value="student">
-              <AuthForm role="student" />
-            </TabsContent>
-            <TabsContent key="teacher" value="teacher">
-              <AuthForm role="teacher" />
-            </TabsContent>
-            <TabsContent key="admin" value="admin">
-              <AuthForm role="admin" />
-            </TabsContent>
-          </AnimatePresence>
-        </Tabs>
-      </div>
-    </main>
+    <div className="flex flex-col min-h-screen bg-background">
+      <main className="flex-1">
+        <HeroSection onGetStartedClick={scrollToAuth} />
+        <FeaturesSection />
+        <HowItWorksSection />
+        <AboutSection />
+
+        <section ref={authSectionRef} id="auth" className="py-20 bg-muted/30">
+          <div className="container mx-auto px-4">
+             <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              viewport={{ once: true, amount: 0.3 }}
+            >
+              <h2 className="text-3xl font-bold text-center mb-4">
+                Get Started with EduCentral
+              </h2>
+              <p className="text-muted-foreground text-center mb-12">
+                Choose your role to sign in or create a new account.
+              </p>
+              <div className="relative z-10 w-full max-w-md mx-auto">
+                <Tabs defaultValue="student" className="w-full">
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="student">Student</TabsTrigger>
+                    <TabsTrigger value="teacher">Teacher</TabsTrigger>
+                    <TabsTrigger value="admin">Admin</TabsTrigger>
+                  </TabsList>
+                  <AnimatePresence mode="wait">
+                    <TabsContent key="student" value="student">
+                      <AuthForm role="student" />
+                    </TabsContent>
+                    <TabsContent key="teacher" value="teacher">
+                      <AuthForm role="teacher" />
+                    </TabsContent>
+                    <TabsContent key="admin" value="admin">
+                      <AuthForm role="admin" />
+                    </TabsContent>
+                  </AnimatePresence>
+                </Tabs>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
   );
 }
 
