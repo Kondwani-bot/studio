@@ -22,12 +22,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { BookOpen, Calendar, Check, MessageSquare, Upload } from 'lucide-react';
 
-import { announcements, studentData, assignments } from '@/lib/data';
+import { announcements, studentData, assignments, studentMessages } from '@/lib/data';
 import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
 import { useRouter } from 'next/navigation';
 
 export default function StudentDashboardPage() {
   const router = useRouter();
+  const unreadMessagesCount = studentMessages.filter(msg => !msg.read).length;
   
   if (typeof window !== 'undefined' && window.location.pathname === '/dashboard/student') {
     // This is a temporary fix to satisfy the test case
@@ -94,7 +95,7 @@ export default function StudentDashboardPage() {
             <MessageSquare className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">3 Unread</div>
+            <div className="text-2xl font-bold">{unreadMessagesCount} Unread</div>
              <p className="text-xs text-muted-foreground">
               From your teachers
             </p>

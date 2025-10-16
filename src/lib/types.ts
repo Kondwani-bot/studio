@@ -31,3 +31,12 @@ export type UserApplication = {
     status: 'pending' | 'approved' | 'rejected';
     createdAt: Date;
 }
+
+export type StudentMessage = {
+  id: number;
+  sender: string;
+  subject: string;
+  body: string;
+  avatar: string;
+  read: boolean;
+};

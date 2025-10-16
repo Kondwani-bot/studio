@@ -15,38 +15,12 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Search, Reply, Send, Paperclip } from 'lucide-react';
 import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
+import { studentMessages } from '@/lib/data';
 
-const messages = [
-  {
-    id: 1,
-    sender: 'Mr. Smith',
-    subject: 'Question about your recent homework',
-    body: "Hi Alex, I had a question about your submission for the Algebra II worksheet. Could you please clarify your answer for question 5? Let's discuss it before the next class. Thanks.",
-    avatar: 'https://picsum.photos/seed/teacher1/100/100',
-    read: false,
-  },
-  {
-    id: 2,
-    sender: 'Ms. Jones',
-    subject: 'Great work on the essay!',
-    body: 'Alex, your essay on The Great Gatsby was outstanding. Your analysis was insightful and well-structured. Keep up the excellent work!',
-    avatar: 'https://picsum.photos/seed/teacher2/100/100',
-    read: true,
-  },
-  {
-    id: 3,
-    sender: 'School Admin',
-    subject: 'Reminder: Mid-term exams next week',
-    body: 'This is a friendly reminder that mid-term exams are scheduled for next week. Please check the official school portal for the detailed timetable. Good luck with your preparations.',
-    avatar: 'https://picsum.photos/seed/admin/100/100',
-    read: true,
-  },
-];
-
-type Message = typeof messages[0];
+type Message = typeof studentMessages[0];
 
 export default function MessagesPage() {
-  const [selectedMessage, setSelectedMessage] = useState<Message | null>(messages[0]);
+  const [selectedMessage, setSelectedMessage] = useState<Message | null>(studentMessages[0]);
 
   return (
     <div className="grid gap-6 h-[calc(100vh-8rem)] md:h-[calc(100vh-10rem)]">
@@ -59,7 +33,7 @@ export default function MessagesPage() {
             </div>
           <Card className="flex-grow overflow-y-auto">
             <CardContent className="p-2">
-                {messages.map(msg => (
+                {studentMessages.map(msg => (
                     <button key={msg.id} onClick={() => setSelectedMessage(msg)} className={`flex items-start gap-3 p-3 w-full text-left rounded-lg transition-colors ${selectedMessage?.id === msg.id ? 'bg-muted' : 'hover:bg-muted/50'}`}>
                         <Avatar className="h-10 w-10">
                             <AvatarImage src={msg.avatar} alt={msg.sender} />
