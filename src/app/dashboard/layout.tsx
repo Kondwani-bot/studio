@@ -103,12 +103,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   let navItems = adminNavItems;
   let userRole = 'Admin';
+  let settingsPath = '/dashboard/settings';
+
   if (role === 'student') {
     navItems = studentNavItems;
     userRole = 'Student';
+    settingsPath = '/dashboard/student/settings';
   } else if (role === 'teacher') {
     navItems = teacherNavItems;
     userRole = 'Teacher';
+    settingsPath = '/dashboard/teacher/settings';
   }
 
 
@@ -152,8 +156,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <Link
-                  href="/dashboard/settings"
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8 ${role === 'student' ? 'hidden' : ''}`}
+                  href={settingsPath}
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8 ${pathname.includes('/settings') ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}`}
                 >
                   <Settings className="h-5 w-5" />
                   <span className="sr-only">Settings</span>
@@ -189,8 +193,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     </Link>
                  ))}
                 <Link
-                  href="/dashboard/settings"
-                  className={`flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground ${role === 'student' ? 'hidden' : ''}`}
+                  href={settingsPath}
+                  className={`flex items-center gap-4 px-2.5 ${pathname.includes('/settings') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   <Settings className="h-5 w-5" />
                   Settings
@@ -260,7 +264,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <DropdownMenuLabel>{userRole} User</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link href={role === 'student' ? '/dashboard/student/settings' : '/dashboard/settings'}>Settings</Link>
+                <Link href={settingsPath}>Settings</Link>
               </DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
