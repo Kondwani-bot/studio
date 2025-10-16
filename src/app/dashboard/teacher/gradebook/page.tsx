@@ -38,7 +38,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { FilePen, Plus, Settings, Trash2 } from 'lucide-react';
+import { FilePen, Settings, Trash2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,30 +51,20 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 
-// Mock grades and assessments data
-const initialAssessments = [
-  { id: 'as1', title: 'Assignment 1', category: 'Homework', maxMarks: 20 },
-  { id: 'as2', title: 'Quiz 1', category: 'Quiz', maxMarks: 15 },
-  { id: 'mid', title: 'Midterm Exam', category: 'Exam', maxMarks: 100 },
-];
-
-const initialGrades: { [studentId: string]: { [assessmentId: string]: string } } = {
-  S001: { as1: '18', as2: '14', mid: '88' },
-  S002: { as1: '15', as2: '12', mid: '75' },
-  S003: { as1: '12', as2: '10', mid: '65' },
-  S004: { as1: '19', as2: '15', mid: '92' },
-  S005: { as1: '16', as2: '11', mid: '78' },
-};
-
 const classes = ['10A', '10B', '11A'];
 
-type Assessment = typeof initialAssessments[0];
+type Assessment = {
+  id: string;
+  title: string;
+  category: string;
+  maxMarks: number;
+};
 
 export default function TeacherGradebookPage() {
   const { toast } = useToast();
   const [selectedClass, setSelectedClass] = useState('10A');
-  const [assessments, setAssessments] = useState<Assessment[]>(initialAssessments);
-  const [grades, setGrades] = useState(initialGrades);
+  const [assessments, setAssessments] = useState<Assessment[]>([]);
+  const [grades, setGrades] = useState<{ [studentId: string]: { [assessmentId: string]: string } }>({});
   const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
   const [editingAssessment, setEditingAssessment] = useState<Assessment | null>(null);
 
@@ -198,6 +188,7 @@ export default function TeacherGradebookPage() {
                   </form>
                   <h3 className="font-medium mb-4">Current Assessments</h3>
                    <div className="space-y-2 max-h-64 overflow-y-auto pr-2">
+                      {assessments.length === 0 && <p className="text-sm text-muted-foreground text-center">No assessments created yet.</p>}
                       {assessments.map(ass => (
                         <div key={ass.id} className="flex justify-between items-center p-2 rounded-lg bg-muted/50">
                             <div>
@@ -237,6 +228,7 @@ export default function TeacherGradebookPage() {
             <TableHeader>
               <TableRow>
                 <TableHead className="min-w-[150px] sticky left-0 bg-card z-10">Student</TableHead>
+                {assessments.length === 0 && <TableHead className="text-center">No assessments available</TableHead>}
                 {assessments.map((ass) => (
                   <TableHead key={ass.id} className="text-center min-w-[120px]">
                     {ass.title}
@@ -253,6 +245,7 @@ export default function TeacherGradebookPage() {
                   <TableCell className="font-medium whitespace-nowrap sticky left-0 bg-card z-10">
                     {student.firstName} {student.lastName}
                   </TableCell>
+                  {assessments.length === 0 && <TableCell className="text-center text-muted-foreground">Please add an assessment.</TableCell>}
                   {assessments.map((ass) => (
                     <TableCell key={ass.id} className="text-center">
                       <Input
@@ -263,6 +256,7 @@ export default function TeacherGradebookPage() {
                           handleGradeChange(student.id, ass.id, e.target.value)
                         }
                         max={ass.maxMarks}
+                        min={0}
                       />
                     </TableCell>
                   ))}
@@ -271,12 +265,12 @@ export default function TeacherGradebookPage() {
             </TableBody>
           </Table>
         </div>
-        <div className="flex justify-end mt-4">
-          <Button onClick={handleSaveChanges}>Save All Changes</Button>
-        </div>
+        {assessments.length > 0 && (
+            <div className="flex justify-end mt-4">
+            <Button onClick={handleSaveChanges}>Save All Changes</Button>
+            </div>
+        )}
       </CardContent>
     </Card>
   );
 }
-
-    
