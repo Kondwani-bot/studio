@@ -36,23 +36,55 @@ export const initialApplications: UserApplication[] = [
     }
 ]
 
-export const announcements: Announcement[] = [
-  {
-    id: 'A01',
-    title: 'Mid-term Exams Schedule',
-    content:
-      'The mid-term exams will be held from October 25th to October 31st. Please find the detailed schedule on the school website.',
-    date: '2023-10-15',
-    author: 'Admin',
-  },
-  {
-    id: 'A02',
-    title: 'Science Fair Submissions',
-    content:
-      'The deadline for science fair project submissions is November 10th. Please submit your projects to Dr. Lee.',
-    date: '2023-10-20',
-    author: 'Dr. Lee',
-  },
+export const adminNotifications: Announcement[] = [
+    {
+        id: 'A01',
+        title: 'New Student Application',
+        content: 'A new student application from "New Student" is pending approval.',
+        date: '2023-11-01',
+        author: 'System',
+    },
+    {
+        id: 'A02',
+        title: 'Server Maintenance',
+        content: 'Scheduled server maintenance is planned for this Friday at 10 PM.',
+        date: '2023-10-30',
+        author: 'System',
+    }
+];
+
+export const teacherNotifications: Announcement[] = [
+    {
+        id: 'T01',
+        title: 'Gradebook Submitted',
+        content: 'Your gradebook for Class 10A has been successfully submitted.',
+        date: '2023-11-01',
+        author: 'System',
+    },
+    {
+        id: 'T02',
+        title: 'Parent-Teacher Meeting',
+        content: 'A reminder about the upcoming parent-teacher meeting next week.',
+        date: '2023-10-29',
+        author: 'Admin',
+    }
+];
+
+export const studentNotifications: Announcement[] = [
+    {
+        id: 'S01',
+        title: 'New Assignment Graded',
+        content: 'Your "Algebra II Worksheet" has been graded by Mr. Smith.',
+        date: '2023-11-02',
+        author: 'Mr. Smith',
+    },
+    {
+        id: 'S02',
+        title: 'Upcoming Exam',
+        content: 'Your Science mid-term exam is scheduled for next Monday.',
+        date: '2023-10-28',
+        author: 'Dr. Lee',
+    }
 ];
 
 export const studentData = {

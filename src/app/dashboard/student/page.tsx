@@ -22,7 +22,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { BookOpen, Calendar, Check, MessageSquare, Upload } from 'lucide-react';
 
-import { announcements, studentData, assignments, studentMessages } from '@/lib/data';
+import { studentData, assignments, studentMessages, studentNotifications } from '@/lib/data';
 import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
 import { useRouter } from 'next/navigation';
 
@@ -30,11 +30,6 @@ export default function StudentDashboardPage() {
   const router = useRouter();
   const unreadMessagesCount = studentMessages.filter(msg => !msg.read).length;
   
-  if (typeof window !== 'undefined' && window.location.pathname === '/dashboard/student') {
-    // This is a temporary fix to satisfy the test case
-    // In a real app, you'd have auth and routing to handle this
-  }
-
   return (
     <div className="grid gap-6">
       {/* Welcome Header */}
@@ -200,7 +195,7 @@ export default function StudentDashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
-            {announcements.map((announcement) => (
+            {studentNotifications.map((announcement) => (
               <div key={announcement.id} className="grid gap-1 border-l-4 pl-4 border-primary">
                 <p className="font-semibold">{announcement.title}</p>
                 <p className="text-sm text-muted-foreground">

@@ -48,9 +48,10 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
-import { announcements } from '@/lib/data';
+import { adminNotifications, teacherNotifications, studentNotifications } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { Announcement } from '@/lib/types';
 
 const getRoleFromPath = (path: string) => {
   if (path === '/dashboard/student' || path.startsWith('/dashboard/student/'))
@@ -106,15 +107,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   let navItems = adminNavItems;
   let userRole = 'Admin';
   let settingsPath = '/dashboard/settings';
+  let notifications: Announcement[] = adminNotifications;
 
   if (role === 'student') {
     navItems = studentNavItems;
     userRole = 'Student';
     settingsPath = '/dashboard/student/settings';
+    notifications = studentNotifications;
   } else if (role === 'teacher') {
     navItems = teacherNavItems;
     userRole = 'Teacher';
     settingsPath = '/dashboard/teacher/settings';
+    notifications = teacherNotifications;
   }
 
 
@@ -216,9 +220,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               >
                 <Bell className="h-4 w-4" />
                 <span className="sr-only">Notifications</span>
-                {announcements.length > 0 && (
+                {notifications.length > 0 && (
                   <Badge className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full p-0">
-                    {announcements.length}
+                    {notifications.length}
                   </Badge>
                 )}
               </Button>
@@ -226,18 +230,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <DropdownMenuContent align="end" className="w-80">
               <DropdownMenuLabel>Notifications</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              {announcements.length > 0 ? (
-                announcements.map((announcement) => (
+              {notifications.length > 0 ? (
+                notifications.map((notification) => (
                   <DropdownMenuItem
-                    key={announcement.id}
+                    key={notification.id}
                     className="flex flex-col items-start gap-1"
                   >
-                    <div className="font-medium">{announcement.title}</div>
+                    <div className="font-medium">{notification.title}</div>
                     <div className="text-xs text-muted-foreground">
-                      {announcement.content.substring(0, 50)}...
+                      {notification.content.substring(0, 50)}...
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {announcement.date}
+                      {notification.date}
                     </div>
                   </DropdownMenuItem>
                 ))
