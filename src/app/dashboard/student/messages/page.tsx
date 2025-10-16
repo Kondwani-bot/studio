@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Search, Reply, Send } from 'lucide-react';
+import { Search, Reply, Send, Paperclip } from 'lucide-react';
 import { PLACEHOLDER_AVATAR } from '@/lib/placeholder-images';
 
 const messages = [
@@ -92,10 +92,17 @@ export default function MessagesPage() {
               </CardContent>
                <CardContent>
                 <div className="relative">
-                  <Textarea placeholder="Type your reply..." className="pr-16" />
-                  <Button size="icon" className="absolute right-2.5 bottom-2.5">
-                    <Send className="h-4 w-4" />
-                  </Button>
+                  <Textarea placeholder="Type your reply..." className="pr-24" />
+                  <div className="absolute right-2.5 bottom-2.5 flex gap-2">
+                     <Button variant="ghost" size="icon">
+                        <Paperclip className="h-4 w-4" />
+                        <span className="sr-only">Attach file</span>
+                    </Button>
+                    <Button size="icon">
+                        <Send className="h-4 w-4" />
+                        <span className="sr-only">Send message</span>
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
