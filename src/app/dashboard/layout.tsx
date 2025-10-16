@@ -53,8 +53,10 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 
 const getRoleFromPath = (path: string) => {
-  if (path.startsWith('/dashboard/student/')) return 'student';
-  if (path.startsWith('/dashboard/teacher')) return 'teacher';
+  if (path === '/dashboard/student' || path.startsWith('/dashboard/student/'))
+    return 'student';
+  if (path === '/dashboard/teacher' || path.startsWith('/dashboard/teacher/'))
+    return 'teacher';
   if (path.startsWith('/dashboard/admin')) return 'admin';
   return 'admin'; // Default to admin for the main dashboard page
 };
