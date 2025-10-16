@@ -8,7 +8,6 @@ type StarBorderProps<T extends React.ElementType> = React.ComponentPropsWithoutR
   as?: T;
   className?: string;
   children?: React.ReactNode;
-  color?: string;
   speed?: React.CSSProperties['animationDuration'];
   thickness?: number;
 };
@@ -16,14 +15,13 @@ type StarBorderProps<T extends React.ElementType> = React.ComponentPropsWithoutR
 const StarBorder = <T extends React.ElementType>({
   as,
   className = '',
-  color,
   speed = '6s',
   thickness = 1,
   children,
   ...rest
 }: StarBorderProps<T>) => {
   const Component = as || 'div';
-  const resolvedColor = color || 'hsl(var(--primary))';
+  const resolvedColor = 'hsl(var(--primary))';
 
 
   return (
