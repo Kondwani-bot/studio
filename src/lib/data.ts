@@ -1,3 +1,4 @@
+
 import type { Student, Teacher, Announcement, UserApplication } from './types';
 
 export const initialStudents: Student[] = [
@@ -77,6 +78,24 @@ export const assignments = [
     { id: 'AS04', subject: 'History', title: 'Research Paper: The Roman Empire', dueDate: '2023-11-12', status: 'Pending' },
 ];
 
+export const initialAssignments = [
+    {
+      id: 'HW001',
+      title: 'Algebra II Worksheet',
+      classId: '10A',
+      dueDate: '2023-11-15',
+      submissions: 12,
+      totalStudents: 15,
+    },
+    {
+      id: 'HW002',
+      title: 'Trigonometry Problems',
+      classId: '11B',
+      dueDate: '2023-11-18',
+      submissions: 16,
+      totalStudents: 18,
+    },
+  ];
 
 export const subjectPerformanceData = [
   { subject: 'Math', performance: 85 },
@@ -94,3 +113,21 @@ export const attendanceTrendData = [
   { month: 'May', attendance: 91 },
   { month: 'Jun', attendance: 85 },
 ];
+
+
+export const initialTeacherClasses = [
+    {
+      id: '10A',
+      subject: 'Mathematics',
+      schedule: 'Mon, Wed, Fri (10:00 AM - 11:00 AM)',
+      students: initialStudents.filter((s) => s.classId === '10A'),
+    },
+    {
+      id: '11B',
+      subject: 'Mathematics',
+      schedule: 'Tue, Thu (1:00 PM - 2:30 PM)',
+      students: initialStudents.filter(
+        (s) => s.classId === '10B' || s.classId === '11A'
+      ),
+    },
+  ];
