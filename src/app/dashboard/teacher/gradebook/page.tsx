@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/select';
 import { initialStudents } from '@/lib/data';
 import { Student } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
 
 // Mock grades data
 const initialGrades: { [studentId: string]: { [assignment: string]: string } } = {
@@ -42,6 +43,7 @@ const assignments = ['assignment1', 'assignment2', 'midterm'];
 const classes = ['10A', '10B', '11A'];
 
 export default function TeacherGradebookPage() {
+  const { toast } = useToast();
   const [selectedClass, setSelectedClass] = useState('10A');
   const [grades, setGrades] = useState(initialGrades);
 
@@ -62,6 +64,13 @@ export default function TeacherGradebookPage() {
       },
     }));
   };
+
+  const handleSaveChanges = () => {
+    toast({
+        title: 'Grades Saved',
+        description: 'All changes to the gradebook have been saved.',
+    })
+  }
 
   return (
     <Card>
@@ -105,7 +114,7 @@ export default function TeacherGradebookPage() {
                     {student.firstName} {student.lastName}
                   </TableCell>
                   {assignments.map((ass) => (
-                    <TableCell key={ass} className="text-center">
+                    <TableCell key={ass} className="min-w-[100px] text-center">
                       <Input
                         className="w-20 mx-auto text-center"
                         value={grades[student.id]?.[ass] || ''}
@@ -121,7 +130,7 @@ export default function TeacherGradebookPage() {
           </Table>
         </div>
         <div className="flex justify-end mt-4">
-          <Button>Save All Changes</Button>
+          <Button onClick={handleSaveChanges}>Save All Changes</Button>
         </div>
       </CardContent>
     </Card>
