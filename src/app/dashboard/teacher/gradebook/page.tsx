@@ -102,7 +102,7 @@ export default function TeacherGradebookPage() {
   const handleSaveAssessment = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const newAssessment = {
+    const newAssessmentData = {
       id: editingAssessment?.id || `as${Date.now()}`,
       title: formData.get('title') as string,
       category: formData.get('category') as string,
@@ -110,10 +110,10 @@ export default function TeacherGradebookPage() {
     };
 
     if (editingAssessment) {
-      setAssessments(assessments.map(a => a.id === editingAssessment.id ? newAssessment : a));
+      setAssessments(assessments.map(a => a.id === editingAssessment.id ? newAssessmentData : a));
       toast({ title: 'Assessment Updated' });
     } else {
-      setAssessments([...assessments, newAssessment]);
+      setAssessments([...assessments, newAssessmentData]);
       toast({ title: 'Assessment Added' });
     }
     setEditingAssessment(null);
@@ -152,7 +152,12 @@ export default function TeacherGradebookPage() {
               </SelectContent>
             </Select>
 
-            <Dialog open={isManageDialogOpen} onOpenChange={setIsManageDialogOpen}>
+            <Dialog open={isManageDialogOpen} onOpenChange={(isOpen) => {
+                setIsManageDialogOpen(isOpen);
+                if (!isOpen) {
+                  setEditingAssessment(null);
+                }
+            }}>
               <DialogTrigger asChild>
                 <Button variant="outline">
                   <Settings className="h-4 w-4 sm:mr-2" />
@@ -164,12 +169,12 @@ export default function TeacherGradebookPage() {
                   <DialogTitle>Manage Assessments</DialogTitle>
                 </DialogHeader>
                 <div className="py-4">
-                  <form className="grid grid-cols-4 gap-4 items-end mb-6 border-b pb-6" onSubmit={(e) => { handleSaveAssessment(e); (e.target as HTMLFormElement).reset(); }}>
-                    <div className="grid gap-2 col-span-4 sm:col-span-2">
+                  <form className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end mb-6 border-b pb-6" onSubmit={(e) => { handleSaveAssessment(e); (e.target as HTMLFormElement).reset(); setEditingAssessment(null); }}>
+                    <div className="grid gap-2 col-span-1 sm:col-span-2">
                       <Label htmlFor="title">Title</Label>
                       <Input id="title" name="title" placeholder="e.g., Quiz 1" defaultValue={editingAssessment?.title} required/>
                     </div>
-                    <div className="grid gap-2">
+                    <div className="grid gap-2 col-span-1">
                       <Label htmlFor="category">Category</Label>
                       <Select name="category" defaultValue={editingAssessment?.category || 'Homework'}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
@@ -182,13 +187,13 @@ export default function TeacherGradebookPage() {
                         </SelectContent>
                       </Select>
                     </div>
-                     <div className="grid gap-2">
+                     <div className="grid gap-2 col-span-1">
                       <Label htmlFor="maxMarks">Max Marks</Label>
                       <Input id="maxMarks" name="maxMarks" type="number" defaultValue={editingAssessment?.maxMarks || 100} required />
                     </div>
-                    <div className="col-span-4 flex justify-end">
-                      <Button type="submit">{editingAssessment ? 'Update Assessment' : 'Add Assessment'}</Button>
+                    <div className="col-span-1 sm:col-span-4 flex justify-end gap-2">
                        {editingAssessment && <Button variant="ghost" onClick={() => setEditingAssessment(null)} type="button">Cancel</Button>}
+                      <Button type="submit">{editingAssessment ? 'Update Assessment' : 'Add Assessment'}</Button>
                     </div>
                   </form>
                   <h3 className="font-medium mb-4">Current Assessments</h3>
@@ -206,11 +211,13 @@ export default function TeacherGradebookPage() {
                                     <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
                                   </AlertDialogTrigger>
                                   <AlertDialogContent>
-                                    <AlertDialogHeader><AlertDialogTitle>Are you sure?</AlertDialogTitle></AlertDialogHeader>
-                                    <AlertDialogDescription>This will permanently delete the "{ass.title}" assessment and all associated grades.</AlertDialogDescription>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                      <AlertDialogDescription>This will permanently delete the "{ass.title}" assessment and all associated grades.</AlertDialogDescription>
+                                    </AlertDialogHeader>
                                     <AlertDialogFooter>
                                       <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                      <AlertDialogAction onClick={() => handleDeleteAssessment(ass.id)}>Delete</AlertDialogAction>
+                                      <AlertDialogAction className="bg-destructive hover:bg-destructive/90" onClick={() => handleDeleteAssessment(ass.id)}>Delete</AlertDialogAction>
                                     </AlertDialogFooter>
                                   </AlertDialogContent>
                                 </AlertDialog>
@@ -229,7 +236,7 @@ export default function TeacherGradebookPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="min-w-[150px]">Student</TableHead>
+                <TableHead className="min-w-[150px] sticky left-0 bg-card z-10">Student</TableHead>
                 {assessments.map((ass) => (
                   <TableHead key={ass.id} className="text-center min-w-[120px]">
                     {ass.title}
@@ -243,17 +250,19 @@ export default function TeacherGradebookPage() {
             <TableBody>
               {studentsInClass.map((student: Student) => (
                 <TableRow key={student.id}>
-                  <TableCell className="font-medium whitespace-nowrap">
+                  <TableCell className="font-medium whitespace-nowrap sticky left-0 bg-card z-10">
                     {student.firstName} {student.lastName}
                   </TableCell>
                   {assessments.map((ass) => (
                     <TableCell key={ass.id} className="text-center">
                       <Input
+                        type="number"
                         className="w-20 mx-auto text-center"
                         value={grades[student.id]?.[ass.id] || ''}
                         onChange={(e) =>
                           handleGradeChange(student.id, ass.id, e.target.value)
                         }
+                        max={ass.maxMarks}
                       />
                     </TableCell>
                   ))}
@@ -269,3 +278,5 @@ export default function TeacherGradebookPage() {
     </Card>
   );
 }
+
+    
