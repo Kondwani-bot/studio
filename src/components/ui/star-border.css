@@ -39,8 +39,8 @@
 }
 
 .dark .star-border-container .inner-content {
-    background: hsl(var(--primary-foreground));
-    color: hsl(var(--primary));
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
 }
 
 
