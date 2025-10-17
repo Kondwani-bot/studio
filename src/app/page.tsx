@@ -39,7 +39,6 @@ import FeaturesSection from '@/components/landing/features';
 import HowItWorksSection from '@/components/landing/how-it-works';
 import AboutSection from '@/components/landing/about';
 import Footer from '@/components/landing/footer';
-import StarBorder from '@/components/ui/star-border';
 
 function GoogleSignInButton() {
   const router = useRouter();
@@ -294,11 +293,9 @@ function AuthCard({
             />
           </CardContent>
           <CardFooter className="flex-col gap-4">
-            <StarBorder>
-              <Button className="w-full" type="submit">
-                {isLogin ? 'Login' : 'Sign Up'}
-              </Button>
-            </StarBorder>
+            <Button className="w-full" type="submit">
+              {isLogin ? 'Login' : 'Sign Up'}
+            </Button>
             {role !== 'admin' && <GoogleSignInButton />}
           </CardFooter>
         </form>

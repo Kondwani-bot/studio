@@ -1,6 +1,5 @@
 @import './animated-list.css';
 @import '../components/ui/hyperspeed.css';
-@import '../components/ui/star-border.css';
 
 @tailwind base;
 @tailwind components;
