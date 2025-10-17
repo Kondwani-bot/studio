@@ -87,6 +87,7 @@ const studentNavItems = [
   { href: '/dashboard/student', icon: Home, label: 'Dashboard' },
   { href: '/dashboard/student/profile', icon: User, label: 'Profile' },
   { href: '/dashboard/student/academics', icon: BookOpen, label: 'Academics' },
+  { href: '/dashboard/student/assignments', icon: ClipboardList, label: 'Assignments' },
   { href: '/dashboard/student/attendance', icon: ClipboardCheck, label: 'Attendance' },
   { href: '/dashboard/student/messages', icon: MessageSquare, label: 'Messages' },
   { href: '/dashboard/student/settings', icon: Settings, label: 'Settings'},
