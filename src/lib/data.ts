@@ -1,5 +1,5 @@
 
-import type { Student, Teacher, Announcement, UserApplication, StudentMessage } from './types';
+import type { Student, Teacher, Announcement, UserApplication, StudentMessage, Assignment } from './types';
 
 export const initialStudents: Student[] = [
   { id: 'S001', firstName: 'Alice', lastName: 'Johnson', email: 'alice@example.com', classId: '10A' },
@@ -103,11 +103,11 @@ export const studentData = {
   },
 };
 
-export const assignments = [
-    { id: 'AS01', subject: 'Math', title: 'Algebra II Worksheet', dueDate: '2023-11-05', status: 'Pending' },
-    { id: 'AS02', subject: 'Science', title: 'Lab Report: Photosynthesis', dueDate: '2023-11-08', status: 'Submitted' },
-    { id: 'AS03', subject: 'English', title: 'Essay: The Great Gatsby', dueDate: '2023-11-10', status: 'Pending' },
-    { id: 'AS04', subject: 'History', title: 'Research Paper: The Roman Empire', dueDate: '2023-11-12', status: 'Pending' },
+export const assignments: Assignment[] = [
+    { id: 'AS01', subject: 'Math', title: 'Algebra II Worksheet', description: 'Complete all odd-numbered problems in the Chapter 5 worksheet. Show all your work.', dueDate: '2023-11-05', status: 'Pending' },
+    { id: 'AS02', subject: 'Science', title: 'Lab Report: Photosynthesis', description: 'Write a 2-page lab report on the photosynthesis experiment conducted in class. Include your hypothesis, methodology, results, and conclusion.', dueDate: '2023-11-08', status: 'Submitted' },
+    { id: 'AS03', subject: 'English', title: 'Essay: The Great Gatsby', description: 'Write a 5-paragraph essay on the theme of the American Dream in The Great Gatsby. Use at least three quotes from the book.', dueDate: '2023-11-10', status: 'Pending' },
+    { id: 'AS04', subject: 'History', title: 'Research Paper: The Roman Empire', description: 'Write a 3-page research paper on the rise and fall of the Roman Empire. Cite at least two primary sources.', dueDate: '2023-11-12', status: 'Pending' },
 ];
 
 export const initialAssignments = [

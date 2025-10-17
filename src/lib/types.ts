@@ -40,3 +40,12 @@ export type StudentMessage = {
   avatar: string;
   read: boolean;
 };
+
+export type Assignment = {
+  id: string;
+  subject: string;
+  title: string;
+  description: string;
+  dueDate: string;
+  status: 'Pending' | 'Submitted';
+};
