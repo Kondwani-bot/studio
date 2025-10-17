@@ -4,6 +4,7 @@
 import { motion } from 'framer-motion';
 import { ArrowDown, GraduationCap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import StarBorder from '../ui/star-border';
 
 export default function HeroSection({ onGetStartedClick }: { onGetStartedClick: () => void }) {
   return (
@@ -43,10 +44,12 @@ export default function HeroSection({ onGetStartedClick }: { onGetStartedClick: 
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.6 }}
         >
-          <Button size="lg" onClick={onGetStartedClick}>
-            Get Started
-            <ArrowDown className="ml-2 h-5 w-5" />
-          </Button>
+          <StarBorder as="div">
+            <Button size="lg" onClick={onGetStartedClick}>
+              Get Started
+              <ArrowDown className="ml-2 h-5 w-5" />
+            </Button>
+          </StarBorder>
         </motion.div>
       </div>
     </section>
@@ -55,7 +58,7 @@ export default function HeroSection({ onGetStartedClick }: { onGetStartedClick: 
 
 const GridPattern = () => (
     <svg aria-hidden="true" className="absolute inset-0 h-full w-full fill-background/5 stroke-foreground/5 [mask-image:radial-gradient(400px_at_50%_300px,white,transparent)]">
-        <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse" x="50%" y="100%" patternContentUnits="userSpaceOnUse"><path d="M0 32V.5H32" fill="none"></path></pattern></defs>
+        <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse" x="50%" y="100%"><path d="M0 32V.5H32" fill="none"></path></pattern></defs>
         <rect width="100%" height="100%" fill="url(#grid)"></rect>
     </svg>
 )

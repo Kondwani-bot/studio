@@ -39,6 +39,7 @@ import FeaturesSection from '@/components/landing/features';
 import HowItWorksSection from '@/components/landing/how-it-works';
 import AboutSection from '@/components/landing/about';
 import Footer from '@/components/landing/footer';
+import StarBorder from '@/components/ui/star-border';
 
 function GoogleSignInButton() {
   const router = useRouter();
@@ -53,24 +54,26 @@ function GoogleSignInButton() {
   };
 
   return (
-    <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
-      <svg
-        className="mr-2 h-4 w-4"
-        aria-hidden="true"
-        focusable="false"
-        data-prefix="fab"
-        data-icon="google"
-        role="img"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 488 512"
-      >
-        <path
-          fill="currentColor"
-          d="M488 261.8C488 403.3 381.5 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 23.4 172.9 61.9l-76.3 64.5c-31.5-29.4-74.4-48.2-122.6-48.2-93.1 0-169.5 76.4-169.5 169.5s76.4 169.5 169.5 169.5c53.3 0 99.4-20.1 131.8-52.5l76.3 64.5c-51.2 47.9-120.2 76.3-199.1 76.3-145.1 0-264-118.9-264-264S102.9 8 248 8c80.3 0 148.8 29.3 200.7 77.8l-69.8 69.8C353.4 112.3 304.1 88 248 88c-9.1 0-18.1.9-27 2.6v-1.6z"
-        />
-      </svg>
-      Sign in with Google
-    </Button>
+    <StarBorder as="div" className="w-full">
+      <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
+        <svg
+          className="mr-2 h-4 w-4"
+          aria-hidden="true"
+          focusable="false"
+          data-prefix="fab"
+          data-icon="google"
+          role="img"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 488 512"
+        >
+          <path
+            fill="currentColor"
+            d="M488 261.8C488 403.3 381.5 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 23.4 172.9 61.9l-76.3 64.5c-31.5-29.4-74.4-48.2-122.6-48.2-93.1 0-169.5 76.4-169.5 169.5s76.4 169.5 169.5 169.5c53.3 0 99.4-20.1 131.8-52.5l76.3 64.5c-51.2 47.9-120.2 76.3-199.1 76.3-145.1 0-264-118.9-264-264S102.9 8 248 8c80.3 0 148.8 29.3 200.7 77.8l-69.8 69.8C353.4 112.3 304.1 88 248 88c-9.1 0-18.1.9-27 2.6v-1.6z"
+          />
+        </svg>
+        Sign in with Google
+      </Button>
+    </StarBorder>
   );
 }
 
@@ -293,9 +296,11 @@ function AuthCard({
             />
           </CardContent>
           <CardFooter className="flex-col gap-4">
-            <Button className="w-full" type="submit">
-              {isLogin ? 'Login' : 'Sign Up'}
-            </Button>
+            <StarBorder as="div" className="w-full">
+              <Button className="w-full" type="submit">
+                {isLogin ? 'Login' : 'Sign Up'}
+              </Button>
+            </StarBorder>
             {role !== 'admin' && <GoogleSignInButton />}
           </CardFooter>
         </form>
